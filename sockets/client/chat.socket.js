@@ -25,12 +25,29 @@ module.exports = (io) => {
       await chat.save()
 
       io.to(roomChatId).emit("SERVER_RETURN_MESSAGE", {
+        _id: chat._id,
         userId,
         fullName,
         content,
         imageUrl: payload.imageUrl || null,
         type: messageType,
-        room_chat_id: roomChatId
+        room_chat_id: roomChatId,
+        createdAt: chat.createdAt
+      })
+    })
+
+    socket.on("CLIENT_TYPING", (roomChatId) => {
+      socket.to(roomChatId).emit("SERVER_RETURN_TYPING", {
+        userId,
+        fullName,
+        roomChatId
+      })
+    })
+
+    socket.on("CLIENT_STOP_TYPING", (roomChatId) => {
+      socket.to(roomChatId).emit("SERVER_RETURN_STOP_TYPING", {
+        userId,
+        roomChatId
       })
     })
   })
