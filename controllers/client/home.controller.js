@@ -1,9 +1,17 @@
-// [GET]: /home
 module.exports.index = (req, res) => {
-  if (!req.cookies.tokenUser) {
-    return res.redirect("/user/login")
+  if (res.locals.user) {
+    return res.json({
+      code: 200,
+      message: "Logged in",
+      data: {
+        user: {
+          id: res.locals.user.id,
+          fullName: res.locals.user.fullName,
+          email: res.locals.user.email,
+          avatar: res.locals.user.avatar
+        }
+      }
+    })
   }
-  res.render("client/pages/home/index", {
-    pageTitle: "Trang chủ"
-  })
+  res.json({ code: 200, message: "Welcome to Chat App API" })
 }

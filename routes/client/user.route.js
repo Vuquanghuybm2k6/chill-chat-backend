@@ -5,29 +5,14 @@ const uploadCloud = require("../../middlewares/client/uploadCloud.middleware")
 const multer = require("multer")
 const upload = multer()
 const validate = require("../../validates/client/user.validate")
-router.get('/register', controller.register)
-router.post(
-  '/register',
-  upload.single("avatar"),
-  uploadCloud.upload,
-  controller.registerPost)
-router.get('/login', controller.login)
-router.post(
-  '/login',
-  validate.loginPost,
-  controller.loginPost)
-router.get('/logout', controller.logout)
-router.get('/info', controller.info)
-router.get('/edit', controller.edit)
-router.patch(
-  '/edit',
-  upload.single("avatar"),
-  uploadCloud.upload,
-  controller.editPatch)
-router.get('/password/forgot', controller.forgotPassword)
+const authMiddleware = require("../../middlewares/client/auth.middleware")
+
+router.post('/register', upload.single("avatar"), uploadCloud.upload, controller.registerPost)
+router.post('/login', validate.loginPost, controller.loginPost)
+router.get('/logout', authMiddleware.auth, controller.logout)
+router.get('/info', authMiddleware.auth, controller.info)
+router.patch('/edit', authMiddleware.auth, upload.single("avatar"), uploadCloud.upload, controller.editPatch)
 router.post('/password/forgot', validate.forgotPasswordPost, controller.forgotPasswordPost)
-router.get('/password/otp', controller.otpPassword)
 router.post('/password/otp', validate.otpPasswordPost, controller.otpPasswordPost)
-router.get('/password/reset', controller.resetPassword)
-router.post('/password/reset', validate.resetPasswordPost, controller.resetPasswordPost)
+router.post('/password/reset', authMiddleware.auth, validate.resetPasswordPost, controller.resetPasswordPost)
 module.exports = router

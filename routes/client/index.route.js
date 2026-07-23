@@ -5,11 +5,11 @@ const usersRoutes = require("./users.route")
 const roomsChatRoutes = require("./rooms-chat.route")
 const userMiddleware = require("../../middlewares/client/user.middleware")
 const authMiddleware = require("../../middlewares/client/auth.middleware")
-module.exports = (app) =>{
-  app.use(userMiddleware.infoUser)
-  app.use("/", homeRoutes)
-  app.use("/user", userRoutes)
-  app.use("/chat", authMiddleware.auth, chatRoutes)
-  app.use("/users", authMiddleware.auth, usersRoutes)
-  app.use("/rooms-chat", authMiddleware.auth, roomsChatRoutes)
+
+module.exports = (app) => {
+  app.use("/api", userMiddleware.infoUser, homeRoutes)
+  app.use("/api/user", userRoutes)
+  app.use("/api/chat", authMiddleware.auth, chatRoutes)
+  app.use("/api/users", authMiddleware.auth, usersRoutes)
+  app.use("/api/rooms-chat", authMiddleware.auth, roomsChatRoutes)
 }
