@@ -6,6 +6,7 @@ const mongoose = require("mongoose")
 const ForgotPassword = require("../../models/forgot-password.model")
 const generateHelper = require("../../helpers/client/generate")
 const sendMailHelper = require("../../helpers/client/sendMail")
+const { logActivity } = require("../../helpers/client/activity-log")
 
 const generateAccessToken = (userId) => {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "1h" })
@@ -34,6 +35,13 @@ module.exports.registerPost = async (req, res) => {
   await user.save()
   const accessToken = generateAccessToken(user.id)
   const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
+  logActivity({
+    userId: user.id,
+    action: "REGISTER",
+    details: { email: user.email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   res.json({
     code: 200,
     message: "Đăng kí tài khoản thành công",
@@ -60,6 +68,13 @@ module.exports.loginPost = async (req, res) => {
   })
   const accessToken = generateAccessToken(user.id)
   const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
+  logActivity({
+    userId: user.id,
+    action: "LOGIN",
+    details: { email: user.email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   res.json({
     code: 200,
     message: "Đăng nhập thành công",
@@ -77,6 +92,13 @@ module.exports.logout = async (req, res) => {
     { userId: res.locals.user.id, revoked: false },
     { revoked: true, revokedAt: new Date() }
   )
+  logActivity({
+    userId: res.locals.user.id,
+    action: "LOGOUT",
+    details: { email: res.locals.user.email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   _io.once('connection', (socket) => {
     socket.broadcast.emit("SERVER_RETURN_USER_OFFLINE", res.locals.user.id)
   })
@@ -120,6 +142,13 @@ module.exports.refreshTokenPost = async (req, res) => {
     req.headers["user-agent"],
     req.ip
   )
+  logActivity({
+    userId: user.id,
+    action: "REFRESH_TOKEN",
+    details: { email: user.email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   res.json({
     code: 200,
     message: "Refresh token thành công",
@@ -162,6 +191,13 @@ module.exports.editPatch = async (req, res) => {
     delete req.body.password
   }
   await User.updateOne({ _id: user._id }, req.body)
+  logActivity({
+    userId: user._id,
+    action: "EDIT_PROFILE",
+    details: { changedFields: Object.keys(req.body) },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   res.json({ code: 200, message: "Chỉnh sửa thông tin thành công" })
 }
 
@@ -178,6 +214,13 @@ module.exports.forgotPasswordPost = async (req, res) => {
   await forgotPassword.save()
   const subject = "Mã OTP xác minh lấy lại mật khẩu"
   const html = `Mã OTP xác minh lấy lại mật khẩu là <b>${otp}</b>. Thời hạn sử dụng là 3 phút. Lưu ý không được để lộ mã OTP`
+  logActivity({
+    userId: user.id,
+    action: "FORGOT_PASSWORD",
+    details: { email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   sendMailHelper.sendMail(email, subject, html)
   res.json({ code: 200, message: "Mã OTP đã được gửi đến email của bạn", data: { email } })
 }
@@ -190,6 +233,13 @@ module.exports.otpPasswordPost = async (req, res) => {
     return res.status(400).json({ message: "OTP không đúng" })
   }
   const user = await User.findOne({ email, deleted: false })
+  logActivity({
+    userId: user.id,
+    action: "OTP_VERIFIED",
+    details: { email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   const accessToken = generateAccessToken(user.id)
   const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
   res.json({
@@ -202,5 +252,12 @@ module.exports.otpPasswordPost = async (req, res) => {
 module.exports.resetPasswordPost = async (req, res) => {
   const password = req.body.password
   await User.updateOne({ _id: res.locals.user.id }, { password: md5(password) })
+  logActivity({
+    userId: res.locals.user.id,
+    action: "RESET_PASSWORD",
+    details: { email: res.locals.user.email },
+    ip: req.ip,
+    userAgent: req.headers["user-agent"]
+  })
   res.json({ code: 200, message: "Đổi mật khẩu thành công" })
 }
