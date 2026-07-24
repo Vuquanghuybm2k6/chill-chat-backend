@@ -15,4 +15,5 @@ router.patch('/edit', authMiddleware.auth, upload.single("avatar"), uploadCloud.
 router.post('/password/forgot', validate.forgotPasswordPost, controller.forgotPasswordPost)
 router.post('/password/otp', validate.otpPasswordPost, controller.otpPasswordPost)
 router.post('/password/reset', authMiddleware.auth, validate.resetPasswordPost, controller.resetPasswordPost)
+router.post('/refresh-token', controller.refreshTokenPost)
 module.exports = router

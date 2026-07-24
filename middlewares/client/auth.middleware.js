@@ -10,7 +10,7 @@ module.exports.auth = async (req, res, next) => {
     const token = authHeader.split(' ')[1]
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
     const user = await User.findOne({
-      tokenUser: decoded.tokenUser,
+      _id: decoded.userId,
       deleted: false
     })
     if (!user) {

@@ -1,9 +1,28 @@
 const User = require("../../models/user.model")
+const RefreshToken = require("../../models/refresh-token.model")
 const md5 = require("md5")
 const jwt = require("jsonwebtoken")
+const mongoose = require("mongoose")
 const ForgotPassword = require("../../models/forgot-password.model")
 const generateHelper = require("../../helpers/client/generate")
 const sendMailHelper = require("../../helpers/client/sendMail")
+
+const generateAccessToken = (userId) => {
+  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "1h" })
+}
+
+const generateRefreshToken = async (userId, userAgent = "", ip = "") => {
+  const token = generateHelper.generateRandomString(40)
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+  await RefreshToken.create({
+    userId: new mongoose.Types.ObjectId(userId),
+    token,
+    userAgent,
+    ip,
+    expiresAt
+  })
+  return token
+}
 
 module.exports.registerPost = async (req, res) => {
   const emailExist = await User.findOne({ email: req.body.email, deleted: false })
@@ -13,11 +32,16 @@ module.exports.registerPost = async (req, res) => {
   req.body.password = md5(req.body.password)
   const user = new User(req.body)
   await user.save()
-  const token = jwt.sign({ tokenUser: user.tokenUser }, process.env.JWT_SECRET, { expiresIn: "7d" })
+  const accessToken = generateAccessToken(user.id)
+  const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
   res.json({
     code: 200,
     message: "Đăng kí tài khoản thành công",
-    data: { token, user: { id: user.id, fullName: user.fullName, email: user.email, avatar: user.avatar } }
+    data: {
+      accessToken,
+      refreshToken,
+      user: { id: user.id, fullName: user.fullName, email: user.email, avatar: user.avatar }
+    }
   })
 }
 
@@ -34,20 +58,73 @@ module.exports.loginPost = async (req, res) => {
   _io.once('connection', (socket) => {
     socket.broadcast.emit("SERVER_RETURN_USER_ONLINE", user.id)
   })
-  const token = jwt.sign({ tokenUser: user.tokenUser }, process.env.JWT_SECRET, { expiresIn: "7d" })
+  const accessToken = generateAccessToken(user.id)
+  const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
   res.json({
     code: 200,
     message: "Đăng nhập thành công",
-    data: { token, user: { id: user.id, fullName: user.fullName, email: user.email, avatar: user.avatar } }
+    data: {
+      accessToken,
+      refreshToken,
+      user: { id: user.id, fullName: user.fullName, email: user.email, avatar: user.avatar }
+    }
   })
 }
 
 module.exports.logout = async (req, res) => {
   await User.updateOne({ _id: res.locals.user.id }, { statusOnline: "offline" })
+  await RefreshToken.updateMany(
+    { userId: res.locals.user.id, revoked: false },
+    { revoked: true, revokedAt: new Date() }
+  )
   _io.once('connection', (socket) => {
     socket.broadcast.emit("SERVER_RETURN_USER_OFFLINE", res.locals.user.id)
   })
   res.json({ code: 200, message: "Đăng xuất thành công" })
+}
+
+module.exports.refreshTokenPost = async (req, res) => {
+  const { refreshToken } = req.body
+  if (!refreshToken) {
+    return res.status(400).json({ message: "Refresh token là bắt buộc" })
+  }
+  const storedToken = await RefreshToken.findOne({ token: refreshToken })
+  if (!storedToken) {
+    return res.status(401).json({ message: "Refresh token không hợp lệ" })
+  }
+  if (storedToken.revoked) {
+    return res.status(401).json({ message: "Refresh token đã bị thu hồi" })
+  }
+  if (storedToken.expiresAt < new Date()) {
+    await RefreshToken.updateOne(
+      { _id: storedToken._id },
+      { revoked: true, revokedAt: new Date() }
+    )
+    return res.status(401).json({ message: "Refresh token đã hết hạn" })
+  }
+  const user = await User.findOne({ _id: storedToken.userId, deleted: false })
+  if (!user) {
+    await RefreshToken.updateOne(
+      { _id: storedToken._id },
+      { revoked: true, revokedAt: new Date() }
+    )
+    return res.status(401).json({ message: "Người dùng không tồn tại" })
+  }
+  await RefreshToken.updateOne(
+    { _id: storedToken._id },
+    { revoked: true, revokedAt: new Date() }
+  )
+  const newAccessToken = generateAccessToken(user.id)
+  const newRefreshToken = await generateRefreshToken(
+    user.id,
+    req.headers["user-agent"],
+    req.ip
+  )
+  res.json({
+    code: 200,
+    message: "Refresh token thành công",
+    data: { accessToken: newAccessToken, refreshToken: newRefreshToken }
+  })
 }
 
 module.exports.info = (req, res) => {
@@ -113,13 +190,17 @@ module.exports.otpPasswordPost = async (req, res) => {
     return res.status(400).json({ message: "OTP không đúng" })
   }
   const user = await User.findOne({ email, deleted: false })
-  const token = jwt.sign({ tokenUser: user.tokenUser }, process.env.JWT_SECRET, { expiresIn: "7d" })
-  res.json({ code: 200, message: "Xác thực OTP thành công", data: { token } })
+  const accessToken = generateAccessToken(user.id)
+  const refreshToken = await generateRefreshToken(user.id, req.headers["user-agent"], req.ip)
+  res.json({
+    code: 200,
+    message: "Xác thực OTP thành công",
+    data: { accessToken, refreshToken }
+  })
 }
 
 module.exports.resetPasswordPost = async (req, res) => {
   const password = req.body.password
-  const tokenUser = res.locals.user.tokenUser
-  await User.updateOne({ tokenUser }, { password: md5(password) })
+  await User.updateOne({ _id: res.locals.user.id }, { password: md5(password) })
   res.json({ code: 200, message: "Đổi mật khẩu thành công" })
 }

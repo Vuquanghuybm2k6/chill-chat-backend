@@ -32,7 +32,7 @@ io.use(async (socket, next) => {
   if (!token) return next(new Error("Unauthorized"))
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
-    const user = await User.findOne({ tokenUser: decoded.tokenUser, deleted: false })
+    const user = await User.findOne({ _id: decoded.userId, deleted: false })
     if (!user) return next(new Error("Unauthorized"))
     socket.user = user
     next()
