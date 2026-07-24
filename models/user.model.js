@@ -6,6 +6,12 @@ const userSchema = new mongoose.Schema({
   password: String,
   phone: String,
   avatar: String,
+  provider: {
+    type: String,
+    enum: ["local", "google", "facebook", "github"],
+    default: "local"
+  },
+  providerId: String,
   status: {
     type: String,
     default: "active"
