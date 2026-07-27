@@ -25,41 +25,46 @@ const generateRefreshToken = async (userId, userAgent = "", ip = "") => {
 
 const frontendUrl = process.env.CORS_ORIGIN || "http://localhost:5173"
 
-module.exports.google = passport.authenticate("google", {
-  scope: ["profile", "email"],
-  session: false
-})
+if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+  module.exports.google = (req, res) => res.redirect(`${frontendUrl}/login?error=oauth_not_configured`)
+  module.exports.googleCallback = (req, res) => res.redirect(`${frontendUrl}/login?error=oauth_not_configured`)
+} else {
+  module.exports.google = passport.authenticate("google", {
+    scope: ["profile", "email"],
+    session: false
+  })
 
-module.exports.googleCallback = (req, res, next) => {
-  passport.authenticate("google", { session: false }, async (err, user) => {
-    if (err || !user) {
-      return res.redirect(`${frontendUrl}/login?error=oauth_failed`)
-    }
-    try {
-      const accessToken = generateAccessToken(user.id)
-      const refreshToken = await generateRefreshToken(
-        user.id,
-        req.headers["user-agent"],
-        req.ip
-      )
-      logActivity({
-        userId: user.id,
-        action: "LOGIN",
-        details: { email: user.email, provider: "google" },
-        ip: req.ip,
-        userAgent: req.headers["user-agent"]
-      })
-      const userData = {
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-        avatar: user.avatar
+  module.exports.googleCallback = (req, res, next) => {
+    passport.authenticate("google", { session: false }, async (err, user) => {
+      if (err || !user) {
+        return res.redirect(`${frontendUrl}/login?error=oauth_failed`)
       }
-      res.redirect(
-        `${frontendUrl}/oauth/callback?accessToken=${accessToken}&refreshToken=${refreshToken}&user=${encodeURIComponent(JSON.stringify(userData))}`
-      )
-    } catch (error) {
-      res.redirect(`${frontendUrl}/login?error=server_error`)
-    }
-  })(req, res, next)
+      try {
+        const accessToken = generateAccessToken(user.id)
+        const refreshToken = await generateRefreshToken(
+          user.id,
+          req.headers["user-agent"],
+          req.ip
+        )
+        logActivity({
+          userId: user.id,
+          action: "LOGIN",
+          details: { email: user.email, provider: "google" },
+          ip: req.ip,
+          userAgent: req.headers["user-agent"]
+        })
+        const userData = {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          avatar: user.avatar
+        }
+        res.redirect(
+          `${frontendUrl}/oauth/callback?accessToken=${accessToken}&refreshToken=${refreshToken}&user=${encodeURIComponent(JSON.stringify(userData))}`
+        )
+      } catch (error) {
+        res.redirect(`${frontendUrl}/login?error=server_error`)
+      }
+    })(req, res, next)
+  }
 }
