@@ -1,6 +1,8 @@
 extends ../../layouts/default.pug
 block main 
   .page-header
+    a.btn-back-mobile(href="/")
+      i.fa-solid.fa-arrow-left
     h2 Lời mời kết bạn
   .user-list-page
     .user-list(data-users-accept=user.id)

@@ -5,9 +5,6 @@
         img(src=(user.avatar ? user.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=user.fullName)
       .sidebar-user-info
         .sidebar-user-name #{user.fullName}
-        .sidebar-user-status-text
-          span.status-dot
-          | Trực tuyến
   .sidebar-search
     i.fa-solid.fa-search
     input(type="text" placeholder="Tìm kiếm...")
@@ -27,9 +24,10 @@
           a.conversation-item(href=`/chat/${friend.roomChatId}` data-room=friend.roomChatId)
             .conv-avatar
               img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
-              .online-dot(class=(friend.statusOnline == "online" ? "online" : ""))
             .conv-info
               .conv-name #{friend.fullName}
+              if(friend.statusOnline == "online")
+                .conv-online-text Online
       if(sidebarRooms && sidebarRooms.length > 0)
         .section-header
           span Nhóm (#{sidebarRooms.length})

@@ -38,10 +38,25 @@ app.use(bodyParser.urlencoded({extended : false}))
 
 const http = require("http")
 const { Server } = require("socket.io")
+const jwtHelper = require("./helpers/client/jwt")
 // Socket io
 const server = http.createServer(app)
 const io = new Server(server)
 global._io = io
+
+io.use((socket, next) => {
+  const token = socket.handshake.auth.token
+  if (!token) {
+    return next(new Error("Authentication required"))
+  }
+  try {
+    const decoded = jwtHelper.verifyAccessToken(token)
+    socket.userId = decoded.userId
+    next()
+  } catch (err) {
+    return next(new Error("Invalid access token"))
+  }
+})
 // End Socket io
 
 app.set("views", `${__dirname}/views`)

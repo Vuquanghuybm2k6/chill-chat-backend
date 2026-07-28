@@ -17,6 +17,7 @@ router.post(
   validate.loginPost,
   controller.loginPost)
 router.get('/logout', controller.logout)
+router.post('/refresh-token', controller.refreshToken)
 router.get('/info', controller.info)
 router.get('/edit', controller.edit)
 router.patch(

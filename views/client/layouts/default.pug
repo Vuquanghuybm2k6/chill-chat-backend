@@ -16,6 +16,9 @@ html
     else
       main.main
         block main
+    if(accessToken)
+      script.
+        var accessToken = "#{accessToken}"
     script(src = "/socket.io/socket.io.js")
     script(src = "/client/js/socket.js")
     script(src = "/client/js/script.js")
