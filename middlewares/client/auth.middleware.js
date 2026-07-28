@@ -1,18 +1,21 @@
-const User = require("../../models/user.model")
-module.exports.auth = async (req,res,next) =>{
-  if(!req.cookies.tokenUser){
+const RefreshToken = require("../../models/refresh-token.model")
+
+module.exports.auth = async (req, res, next) => {
+  const refreshTokenCookie = req.cookies.refreshToken
+  if (!refreshTokenCookie) {
     return res.redirect("/user/login")
   }
-  else{
-    const user = await User.findOne({
-      tokenUser: req.cookies.tokenUser,
-      deleted: false
+  try {
+    const refreshDoc = await RefreshToken.findOne({
+      token: refreshTokenCookie,
+      revoked: false,
+      expiresAt: { $gt: new Date() }
     })
-    if(user){
-      next()
-    }
-    else{
+    if (!refreshDoc) {
       return res.redirect("/user/login")
     }
+    next()
+  } catch (error) {
+    return res.redirect("/user/login")
   }
 }

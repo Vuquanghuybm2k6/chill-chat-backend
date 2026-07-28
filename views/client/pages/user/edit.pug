@@ -3,6 +3,10 @@ include ../../mixins/alert.pug
 block main
   +alert-success(5000)
   +alert-error(5000)
+  .page-header
+    a.btn-back-mobile(href="/user/info")
+      i.fa-solid.fa-arrow-left
+    h2 Chỉnh sửa thông tin
   .profile-page
     .form-card
       h2 Cập nhật tài khoản

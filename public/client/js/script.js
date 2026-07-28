@@ -61,3 +61,30 @@ if(match){
     activeItem.classList.add("active")
   }
 }
+
+// Mobile responsive: show content, hide sidebar on content pages
+function setupMobileView(){
+  const sidebar = document.querySelector(".sidebar")
+  const appContent = document.querySelector(".app-content")
+  if(!sidebar || !appContent) return
+
+  if(window.innerWidth < 768){
+    const contentPages = ["/users/friends", "/users/not-friend", "/users/accept", "/users/request", "/user/info", "/user/edit"]
+    const isContentPage = contentPages.includes(currentPath) || currentPath.startsWith("/rooms-chat")
+    const isChatPage = currentPath.match(/^\/chat\/(.+)$/)
+
+    if(isChatPage || isContentPage){
+      sidebar.classList.add("hide")
+      appContent.classList.add("show")
+    }
+  } else {
+    sidebar.classList.remove("hide")
+    appContent.classList.remove("show")
+  }
+}
+
+setupMobileView()
+
+window.addEventListener("resize", function(){
+  setupMobileView()
+})

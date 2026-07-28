@@ -1,6 +1,8 @@
 extends ../../layouts/default.pug
 block main 
   .page-header
+    a.btn-back-mobile(href="/")
+      i.fa-solid.fa-arrow-left
     h2 Danh sách bạn bè
   .user-list-page
     .user-list(data-users-unfriend=user.id)
@@ -10,6 +12,8 @@ block main
             img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
           .user-info
             .user-name #{friend.fullName}
+            if(friend.statusOnline == "online")
+              .conv-online-text Online
             .user-meta Bạn bè
           .user-actions
             a.btn-action.btn-primary-action(href=`/chat/${friend.roomChatId}`)
