@@ -59,6 +59,9 @@ io.use((socket, next) => {
 })
 // End Socket io
 
+const passport = require("./config/passport")
+app.use(passport.initialize())
+
 app.set("views", `${__dirname}/views`)
 app.set("view engine", `pug`)
 

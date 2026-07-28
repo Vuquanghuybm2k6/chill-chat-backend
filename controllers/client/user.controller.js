@@ -12,13 +12,14 @@ async function setRefreshTokenCookie(userId, req, res) {
     userId,
     token,
     userAgent: req.headers["user-agent"] || "",
-    ip: req.ip || req.connection.remoteAddress,
+    ip: req.ip || "",
     expiresAt
   })
   await refreshDoc.save()
   res.cookie("refreshToken", token, {
     httpOnly: true,
-    sameSite: "strict",
+    sameSite: "lax",
+    path: "/",
     maxAge: 7 * 24 * 60 * 60 * 1000
   })
 }

@@ -18,4 +18,9 @@ block main
           h1 Chat App
           p Kết nối và chia sẻ với bạn bè
         a.btn-submit(href="/user/login" style="display: block; text-align: center; text-decoration: none; margin-bottom: 12px;") Đăng nhập
-        a.btn-submit(href="/user/register" style="display: block; text-align: center; text-decoration: none; background: #fff; color: #0068FF; border: 1.5px solid #0068FF;") Đăng kí
+        a.btn-submit(href="/user/register" style="display: block; text-align: center; text-decoration: none; background: #fff; color: #0068FF; border: 1.5px solid #0068FF; margin-bottom: 12px;") Đăng kí
+        .auth-divider
+          span HOẶC
+        .auth-social
+          a(href="/auth/google" title="Đăng nhập bằng Google")
+            i.fa-brands.fa-google
