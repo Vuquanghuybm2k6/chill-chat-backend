@@ -5,6 +5,9 @@ const generateHelper = require("../../helpers/client/generate")
 const sendMailHelper = require("../../helpers/client/sendMail")
 // [GET]: /user/register
 module.exports.register = (req, res) => {
+  if(res.locals.user){
+    return res.redirect("/")
+  }
   res.render("client/pages/user/register",{
     pageTitle: "Đăng kí tài khoản"
   })
@@ -29,6 +32,9 @@ module.exports.registerPost = async (req, res) => {
 
 // [GET]: /user/login
 module.exports.login = (req, res) => {
+  if(res.locals.user){
+    return res.redirect("/")
+  }
   res.render("client/pages/user/login",{
     pageTitle: "Đăng nhập tài khoản"
   })
@@ -118,6 +124,9 @@ module.exports.editPatch = async (req, res) => {
 
 // [GET]: /user/password/forgot
 module.exports.forgotPassword = async(req,res) =>{
+  if(res.locals.user){
+    return res.redirect("/")
+  }
   res.render("client/pages/user/forgot-password",{
     pageTitle: "Lấy lại mật khẩu"
   })

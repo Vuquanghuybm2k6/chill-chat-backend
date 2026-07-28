@@ -1,31 +1,19 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
-
 block main 
-  .container.my-3
-    .row 
-      .col-12 
-        +box-head("Danh sách phòng")
-    
-    .row.mb-3
-      .col-12
-        a(
-          href = `/rooms-chat/create`
-          class = "btn btn-sm btn-success mr-1"
-          ) Tạo phòng chat
-    .row 
-       each room in listRoomChat
-        .col-6
-          div(class = "box-room")
-            div(class = "inner-avatar")
-              img(
-                src = ("https://media.dolenglish.vn/PUBLIC/MEDIA/2b2f1391-7dcd-4d41-b1eb-2273c8cd00de.jpg")
-                alt =  room.title
-              )
-            div(class = "inner-info")
-              div(class = "inner-name") #{room.title}
-              div(class = "inner-buttons")
-                a(
-                  href = `/chat/${room.id}`
-                  class = "btn btn-sm btn-primary mr-1"
-                  ) Nhắn tin
+  .page-header
+    h2 Danh sách phòng
+    a.room-create-btn(href="/rooms-chat/create")
+      i.fa-solid.fa-plus
+      span Tạo phòng
+  .room-list-page
+    each room in listRoomChat
+      .room-card
+        .room-avatar
+          img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=room.title)
+        .room-info
+          .room-name #{room.title}
+          .room-meta Nhóm chat
+        .room-actions
+          a.btn-action(href=`/chat/${room.id}`)
+            i.fa-solid.fa-comment
+            span  Nhắn tin

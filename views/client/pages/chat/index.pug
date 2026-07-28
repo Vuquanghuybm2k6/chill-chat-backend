@@ -1,31 +1,23 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
-block main 
-  .section-products-featured.my-5
-    .container
-      .row
-        .col-12
-          +box-head("Chat")
-      .row
-        .col-12
-          .chat(my-id = user.id)
-            .inner-body
-              each chat in chats
-                div(class = (chat.infoUser.id == user.id ? "inner-outgoing" : "inner-incomming"))
-                  if(chat.infoUser.id != user.id)
-                    .inner-name #{chat.infoUser.fullName}
-                  .inner-content 
-                    | #{chat.content}
-            .inner-foot 
-              form(
-                class = "inner-form"
-                action = ""
-              )
-                input(
-                  type = "text"
-                  placeholder = "Nhập nội dung..."
-                  name = "content"
-                )
-                button 
-                  i.fa-solid.fa-paper-plane
-    
+block main
+  .chat-header
+    .chat-header-avatar
+      img(src=(roomAvatar ? roomAvatar : (roomTitle == "Trang chủ" ? "https://cdn-icons-png.flaticon.com/512/2353/2353549.png" : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png")), alt=roomTitle)
+    .chat-header-info
+      h3 #{roomTitle}
+      p Đang hoạt động
+  .chat-messages(room-chat-id=roomChatId my-id=user.id)
+    .message-date-divider
+      span Hôm nay
+    each chat in chats
+      div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming"))
+        if(chat.infoUser.id != user.id)
+          .message-sender #{chat.infoUser.fullName}
+        .message-bubble #{chat.content}
+  .chat-input-area
+    form(class="inner-form" action="")
+      button.btn-attach(type="button")
+        i.fa-regular.fa-face-smile
+      input(type="text" placeholder="Nhập tin nhắn..." name="content" autocomplete="off")
+      button.btn-send(type="submit")
+        i.fa-solid.fa-paper-plane

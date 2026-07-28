@@ -1,4 +1,9 @@
-h1 404 Not Found 
-button(
-  onclick = "history.back()"
-) Trở lại
+extends ../../layouts/default.pug
+block main
+  .error-page
+    .error-code 404
+    h2 Trang không tìm thấy
+    p Xin lỗi, trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển.
+    a.btn-back(href="/")
+      i.fa-solid.fa-house
+      span  Về trang chủ

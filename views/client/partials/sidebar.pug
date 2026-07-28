@@ -1,0 +1,72 @@
+.sidebar
+  .sidebar-user
+    a(href="/user/info").sidebar-user-inner
+      .sidebar-user-avatar
+        img(src=(user.avatar ? user.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=user.fullName)
+      .sidebar-user-info
+        .sidebar-user-name #{user.fullName}
+        .sidebar-user-status-text
+          span.status-dot
+          | Trực tuyến
+  .sidebar-search
+    i.fa-solid.fa-search
+    input(type="text" placeholder="Tìm kiếm...")
+  .sidebar-tabs
+    button.sidebar-tab.active(data-tab="messages")
+      i.fa-solid.fa-comment
+      span Tin nhắn
+    button.sidebar-tab(data-tab="contacts")
+      i.fa-solid.fa-address-book
+      span Danh bạ
+  .sidebar-body
+    .sidebar-panel.active#panel-messages
+      if(sidebarFriends && sidebarFriends.length > 0)
+        .section-header
+          span Bạn bè (#{sidebarFriends.length})
+        each friend in sidebarFriends
+          a.conversation-item(href=`/chat/${friend.roomChatId}` data-room=friend.roomChatId)
+            .conv-avatar
+              img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
+              .online-dot(class=(friend.statusOnline == "online" ? "online" : ""))
+            .conv-info
+              .conv-name #{friend.fullName}
+      if(sidebarRooms && sidebarRooms.length > 0)
+        .section-header
+          span Nhóm (#{sidebarRooms.length})
+        each room in sidebarRooms
+          a.conversation-item(href=`/chat/${room.id}` data-room=room.id)
+            .conv-avatar
+              img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=room.title)
+            .conv-info
+              .conv-name #{room.title}
+              .conv-preview Nhóm chat
+      if(!sidebarFriends || sidebarFriends.length === 0)
+        .sidebar-empty
+          p Chưa có bạn bè
+    .sidebar-panel#panel-contacts
+      a.contact-item(href="/users/friends")
+        .contact-icon
+          i.fa-solid.fa-user-group
+        .contact-info
+          .contact-name Bạn bè
+          .contact-desc Danh sách bạn bè
+      a.contact-item(href="/users/not-friend")
+        .contact-icon
+          i.fa-solid.fa-compass
+        .contact-info
+          .contact-name Khám phá
+          .contact-desc Những người bạn có thể biết
+      a.contact-item(href="/users/accept")
+        .contact-icon
+          i.fa-solid.fa-user-plus
+        .contact-info
+          .contact-name Lời mời
+          if(user.acceptFriends && user.acceptFriends.length > 0)
+            span.contact-badge #{user.acceptFriends.length}
+          .contact-desc Lời mời kết bạn
+      a.contact-item(href="/users/request")
+        .contact-icon
+          i.fa-solid.fa-paper-plane
+        .contact-info
+          .contact-name Đã gửi
+          .contact-desc Lời mời đã gửi

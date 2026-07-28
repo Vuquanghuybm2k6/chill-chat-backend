@@ -3,32 +3,19 @@ include ../../mixins/alert.pug
 
 block main 
   +alert-success(5000)
-
-  .container.mt-4
-    .row 
-      .col-12.mb-3
-        h3 Trang chủ
-
-      .col-6.mb-2
-        a(
-          class="btn btn-outline-primary w-100"
-          href="user/info"
-        ) Thông tin cá nhân
-
-      .col-6.mb-2
-        a(
-          class="btn btn-outline-warning w-100"
-          href="/rooms-chat"
-        ) Nhóm chat
-
-      .col-6.mb-2
-        a(
-          class="btn btn-outline-secondary w-100"
-          href="/users/not-friend"
-        ) Danh sách người dùng
-
-      .col-6.mb-2
-        a(
-          class="btn btn-outline-info w-100"
-          href="/users/friends"
-        ) Danh sách bạn bè
+  +alert-error(5000)
+  if(user)
+    .welcome-screen
+      .welcome-content
+        img(src="https://freepnglogo.com/images/all_img/zalo-icon-4635.png", alt="Chat App")
+        h2 Chào mừng bạn đến với Chat App
+        p Chọn một cuộc trò chuyện từ danh sách bên trái để bắt đầu
+  else
+    .auth-page
+      .auth-card
+        .auth-logo
+          img(src="https://freepnglogo.com/images/all_img/zalo-icon-4635.png", alt="Chat App")
+          h1 Chat App
+          p Kết nối và chia sẻ với bạn bè
+        a.btn-submit(href="/user/login" style="display: block; text-align: center; text-decoration: none; margin-bottom: 12px;") Đăng nhập
+        a.btn-submit(href="/user/register" style="display: block; text-align: center; text-decoration: none; background: #fff; color: #0068FF; border: 1.5px solid #0068FF;") Đăng kí

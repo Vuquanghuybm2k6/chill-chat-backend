@@ -1,5 +1,4 @@
-// SERVER_SEND_MESSAGE
-const formSendData = document.querySelector(".chat .inner-form")
+const formSendData = document.querySelector(".chat-input-area .inner-form")
 if(formSendData){
   formSendData.addEventListener("submit", (e)=>{
     e.preventDefault()
@@ -10,27 +9,32 @@ if(formSendData){
     }
   })
 }
-// END SERVER_SEND_MESSAGE
 
-// SERVER_RETURN_MESSAGE
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
-  const myId = document.querySelector("[my-id]").getAttribute("my-id")
-  const body = document.querySelector(".inner-body")
-  const div = document.createElement("div")
-  let htmlFullName = ""
-  if(myId == data.userId){
-    div.classList.add("inner-outgoing")
+  const myId = document.querySelector("[my-id]")
+  if(!myId) return
+  const userId = myId.getAttribute("my-id")
+  const body = document.querySelector(".chat-messages")
+  const messageWrapper = document.createElement("div")
+  let senderHtml = ""
+  if(userId == data.userId){
+    messageWrapper.classList.add("message-wrapper", "outgoing")
   }
   else{
-    div.classList.add("inner-incomming")
-    htmlFullName = `<div class = "inner-name">${data.fullName}</div>`
+    messageWrapper.classList.add("message-wrapper", "incoming")
+    senderHtml = `<div class="message-sender">${data.fullName}</div>`
   }
-  div.innerHTML = 
+  messageWrapper.innerHTML = 
   `
-  ${htmlFullName}
-  <div class = "inner-content">${data.content}</div>
+  ${senderHtml}
+  <div class="message-bubble">${data.content}</div>
   `
-  body.appendChild(div)
+  body.appendChild(messageWrapper)
+  body.scrollTop = body.scrollHeight
 })
-// END SERVER_RETURN_MESSAGE
 
+// Auto scroll to bottom
+const chatMessages = document.querySelector(".chat-messages")
+if(chatMessages){
+  chatMessages.scrollTop = chatMessages.scrollHeight
+}

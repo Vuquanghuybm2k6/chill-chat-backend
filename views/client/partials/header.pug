@@ -1,25 +1,25 @@
-header.header 
-  .container 
-    .row
-      .col-3.align-items-center
-        .inner-logo 
-          a(href = "/")
-            img(src ="https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Facebook_Messenger_logo_2020.svg/1200px-Facebook_Messenger_logo_2020.svg.png", alt ="Logo")
-      .col-5 
-      .col-4
-        .inner-menu 
-          ul
-            if(user)
-              li 
-                a(href ="/") Trang chủ
-              li 
-                a(href ="/user/info") #{user.fullName}
-              li 
-                a(href ="/users/friends") Bạn bè
-              li 
-                a(href ="/user/logout") Đăng xuất
-            else
-              li 
-                a(href ="/user/register") Đăng kí
-              li 
-                a(href ="/user/login") Đăng nhập
+header.header
+  .inner-logo
+    a(href="/")
+      img(src="https://freepnglogo.com/images/all_img/zalo-icon-4635.png", alt="Chat App")
+      span Chat App
+  .inner-menu
+    ul
+      if(user)
+        li
+          a(href="/user/info")
+            i.fa-solid.fa-circle-user
+            span  #{user.fullName}
+        li
+          a(href="/user/logout")
+            i.fa-solid.fa-right-from-bracket
+            span  Đăng xuất
+      else
+        li
+          a(href="/user/register")
+            i.fa-solid.fa-user-plus
+            span  Đăng kí
+        li
+          a(href="/user/login")
+            i.fa-solid.fa-right-to-bracket
+            span  Đăng nhập

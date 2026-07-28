@@ -1,32 +1,20 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
-
 block main 
-  .container.my-3
-    include ../../partials/list-btn-users.pug
-
-    .row 
-      .col-12 
-        +box-head("Danh sách bạn bè")
-    
-    .row(data-users-unfriend = user.id)
+  .page-header
+    h2 Danh sách bạn bè
+  .user-list-page
+    .user-list(data-users-unfriend=user.id)
       each friend in users
-        .col-6(user-id = friend.id)
-          .box-user
-            .inner-avatar
-              img(
-                src = (friend.avatar?friend.avatar:"https://media.dolenglish.vn/PUBLIC/MEDIA/2b2f1391-7dcd-4d41-b1eb-2273c8cd00de.jpg")
-                alt = friend.fullName
-              )
-            .inner-info
-              .inner-name #{friend.fullName}
-              .inner-buttons
-                a(
-                  href = `/chat/${friend.roomChatId}`
-                  class = "btn btn-sm btn-primary mr-1"
-                ) Nhắn tin
-
-                button(
-                  button-unfriend = friend.id
-                  class = "btn btn-sm btn-danger mr-1"
-                ) Hủy kết bạn
+        .user-card(user-id=friend.id)
+          .user-avatar
+            img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
+          .user-info
+            .user-name #{friend.fullName}
+            .user-meta Bạn bè
+          .user-actions
+            a.btn-action.btn-primary-action(href=`/chat/${friend.roomChatId}`)
+              i.fa-solid.fa-comment
+              span Nhắn tin
+            button.btn-action.btn-danger-action(button-unfriend=friend.id)
+              i.fa-solid.fa-user-minus
+              span Hủy

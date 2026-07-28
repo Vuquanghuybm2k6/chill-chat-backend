@@ -3,60 +3,27 @@ include ../../mixins/alert.pug
 block main
   +alert-success(5000)
   +alert-error(5000)
-  .container.my-5
-    .row.justify-content-center
-      .col-8
-        h1(class="text-center") Đăng ký tài khoản
-        form(
-          action="/user/register"
-          method="POST"
-          enctype = "multipart/form-data"
-        )
-          div(class="form-group")
-            label(for="fullName") Họ và tên
-            input(
-              type="text"
-              class="form-control"
-              id="fullName"
-              name="fullName"
-              style = "width: 680px"
-              required
-            )
-
-          div(class="form-group")
-            label(for="email") Email
-            input(
-              type="email"
-              class="form-control"
-              id="email"
-              name="email"
-              style = "width: 680px"
-              required
-            )
-
-          div(class="form-group")
-            label(for="password") Mật khẩu
-            input(
-              type="password"
-              class="form-control"
-              id="password"
-              name="password"
-              style = "width: 680px"
-              required
-            )
-          div(class="form-group")
-            label(for="avatar") Ảnh đại diện 
-            input(
-              type="file"
-              class="form-control-file"
-              id="avatar"
-              name="avatar"
-              style = "width: 680px"
-              accept = "image/*"
-              upload-image-input
-            )
-          button(
-            type="submit"
-            class="btn btn-primary w-100"
-            style = "width: 680px"
-          ) Đăng ký
+  .auth-page
+    .auth-card
+      .auth-logo
+        img(src="https://freepnglogo.com/images/all_img/zalo-icon-4635.png", alt="Chat App")
+        h1 Đăng kí
+        p Tạo tài khoản mới
+      form(action="/user/register" method="POST" enctype="multipart/form-data")
+        .form-group
+          label(for="fullName") Họ và tên
+          input(type="text" id="fullName" name="fullName" placeholder="Nhập họ và tên" required)
+        .form-group
+          label(for="email") Email
+          input(type="email" id="email" name="email" placeholder="Nhập email" required)
+        .form-group
+          label(for="password") Mật khẩu
+          input(type="password" id="password" name="password" placeholder="Nhập mật khẩu" required)
+        .form-group
+          label(for="avatar") Ảnh đại diện
+          input(type="file" id="avatar" name="avatar" accept="image/*" upload-image-input)
+        button.btn-submit(type="submit") Đăng kí
+      .auth-divider
+        span HOẶC
+      .auth-links
+        a(href="/user/login") Đã có tài khoản? Đăng nhập

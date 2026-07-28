@@ -1,36 +1,22 @@
 extends ../../layouts/default.pug
-include ../../mixins/box-head.pug
-
 block main 
-  .container.my-3
-    include ../../partials/list-btn-users.pug
-
-    .row 
-      .col-12 
-        +box-head("Lời mời kết bạn")
-    
-    .row(data-users-accept = user.id)
-      each user in users
-        .col-6(user-id = user.id)
-          div(class = "box-user add")
-            div(class = "inner-avatar")
-              img(
-                src = (user.avatar?user.avatar:"https://media.dolenglish.vn/PUBLIC/MEDIA/2b2f1391-7dcd-4d41-b1eb-2273c8cd00de.jpg")
-                alt = user.fullName
-              )
-            div(class = "inner-info")
-              div(class = "inner-name") #{user.fullName}
-              div(class = "inner-buttons")
-                button(
-                  class = "btn btn-sm btn-primary mr-1"
-                  btn-accept-friend = user.id
-                  ) Chấp nhận lời mời
-                button(
-                  class = "btn btn-sm btn-secondary mr-1"
-                  btn-refuse-friend = user.id
-                  ) Xóa
-                button(
-                  class = "btn btn-sm btn-secondary mr-1"
-                  btn-deleted-friend
-                  disabled
-                  ) Đã xóa
+  .page-header
+    h2 Lời mời kết bạn
+  .user-list-page
+    .user-list(data-users-accept=user.id)
+      each userItem in users
+        .user-card(user-id=userItem.id)
+          .user-avatar
+            img(src=(userItem.avatar ? userItem.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=userItem.fullName)
+          .user-info
+            .user-name #{userItem.fullName}
+            .user-meta Đã gửi lời mời kết bạn
+          .user-actions
+            button.btn-action.btn-success-action(btn-accept-friend=userItem.id)
+              i.fa-solid.fa-check
+              span Chấp nhận
+            button.btn-action.btn-danger-action(btn-refuse-friend=userItem.id)
+              i.fa-solid.fa-xmark
+              span Xóa
+            button.btn-action.btn-secondary-action(btn-deleted-friend disabled style="display: none;") Đã xóa
+            button.btn-action.btn-success-action(btn-accepted-friend disabled style="display: none;") Đã chấp nhận

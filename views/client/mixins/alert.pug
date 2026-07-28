@@ -5,7 +5,7 @@ mixin alert-success(time)
         class = "alert alert-success"
         show-alert 
         data-time = time
-      ) #{messages.success} <span close-alert>X</span>
+      ) #{messages.success} <span close-alert><i class="fa-solid fa-xmark"></i></span>
 
 mixin alert-error(time)
   - if(messages.error)
@@ -14,4 +14,4 @@ mixin alert-error(time)
         class = "alert alert-danger"
         show-alert 
         data-time = time
-      ) #{messages.error} <span close-alert>X</span>
+      ) #{messages.error} <span close-alert><i class="fa-solid fa-xmark"></i></span>

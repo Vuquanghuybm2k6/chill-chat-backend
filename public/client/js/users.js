@@ -3,196 +3,178 @@ const listBtnAddFriend = document.querySelectorAll("[btn-add-friend]")
 if(listBtnAddFriend.length>0){
   listBtnAddFriend.forEach(button=>{
     button.addEventListener("click",()=>{
-      button.closest(".box-user").classList.add("add")
+      const card = button.closest(".user-card")
+      card.classList.add("add")
+      button.style.display = "none"
+      const cancelBtn = card.querySelector("[btn-cancel-friend]")
+      if(cancelBtn) cancelBtn.style.display = "inline-flex"
       const userId = button.getAttribute("btn-add-friend")
       socket.emit("CLIENT_ADD_FRIEND", userId)
     })
   })
 }
-// End Send Friend Request
 
 // Delete Friend Request
 const listBtnCancelFriend = document.querySelectorAll("[btn-cancel-friend]")
 if(listBtnCancelFriend.length>0){
   listBtnCancelFriend.forEach((button)=>{
     button.addEventListener("click",()=>{
-      button.closest(".box-user").classList.remove("add")
+      const card = button.closest(".user-card")
+      card.classList.remove("add")
+      button.style.display = "none"
+      const addBtn = card.querySelector("[btn-add-friend]")
+      if(addBtn) addBtn.style.display = "inline-flex"
       const userId = button.getAttribute("btn-cancel-friend")
       socket.emit("CLIENT_CANCEL_FRIEND", userId)
     })
   })
 }
-// End Delete Friend Request
 
 // Refuse Friend Request
 const listBtnRefuseFriend = document.querySelectorAll("[btn-refuse-friend]")
 if(listBtnRefuseFriend.length>0){
   listBtnRefuseFriend.forEach(button=>{
     button.addEventListener("click",()=>{
-      button.closest(".box-user").classList.add("refuse")
+      const card = button.closest(".user-card")
+      card.classList.add("refuse")
+      const acceptBtn = card.querySelector("[btn-accept-friend]")
+      const refuseBtn = card.querySelector("[btn-refuse-friend]")
+      const deletedBtn = card.querySelector("[btn-deleted-friend]")
+      if(acceptBtn) acceptBtn.style.display = "none"
+      if(refuseBtn) refuseBtn.style.display = "none"
+      if(deletedBtn){ deletedBtn.style.display = "inline-flex" }
       const userId = button.getAttribute("btn-refuse-friend")
       socket.emit("CLIENT_REFUSE_FRIEND", userId)
     })
   })
 }
-// End Refuse Friend Request
 
 // Accept Friend Request
 const listBtnAcceptFriend = document.querySelectorAll("[btn-accept-friend]")
 if(listBtnAcceptFriend.length>0){
   listBtnAcceptFriend.forEach(button=>{
     button.addEventListener("click",()=>{
-      button.closest(".box-user").classList.add("accepted")
+      const card = button.closest(".user-card")
+      card.classList.add("accepted")
+      const acceptBtn = card.querySelector("[btn-accept-friend]")
+      const refuseBtn = card.querySelector("[btn-refuse-friend]")
+      const acceptedBtn = card.querySelector("[btn-accepted-friend]")
+      if(acceptBtn) acceptBtn.style.display = "none"
+      if(refuseBtn) refuseBtn.style.display = "none"
+      if(acceptedBtn){ acceptedBtn.style.display = "inline-flex" }
       const userId = button.getAttribute("btn-accept-friend")
       socket.emit("CLIENT_ACCEPT_FRIEND", userId)
     })
   })
 }
-// End Accept Friend Request
 
 // SERVER_RETURN_LENGTH_ACCEPT_FRIEND
 socket.on("SERVER_RETURN_LENGTH_ACCEPT_FRIEND", (data)=>{
   const badgeUsersAccept = document.querySelector("[badge-users-accept]")
-
   if(!badgeUsersAccept) return
-
   const userId = badgeUsersAccept.getAttribute("badge-users-accept")
-
   if(userId == data.idB){
     badgeUsersAccept.innerHTML = data.lengthAcceptFriend
   }
 })
-// End SERVER_RETURN_LENGTH_ACCEPT_FRIEND
-
 
 // SEVER_RETURN_INFO_ACCEPT_FRIEND
 socket.on("SERVER_RETURN_INFO_ACCEPT_FRIEND", (data)=>{
-  // Trang lời mời kết bạn 
   const dataUsersAccept = document.querySelector("[data-users-accept]")
   if(dataUsersAccept){
-    const userId = dataUsersAccept.getAttribute("data-users-accept")
-  const idB = dataUsersAccept.getAttribute("data-users-accept")
-  if(idB == data.idB){
-    // Vẽ user ra giao diện
-    const newBoxUser = document.createElement("div")
-    newBoxUser.classList.add("col-6")
-    newBoxUser.setAttribute("user-id", data.infoUserA._id)
-    newBoxUser.innerHTML = 
-    `
-      <div class="box-user">
-        <div class="inner-avatar">
-          <img src=${data.infoUserA.avatar} alt=${data.infoUserA.fullName}>
+    const idB = dataUsersAccept.getAttribute("data-users-accept")
+    if(idB == data.idB){
+      const newCard = document.createElement("div")
+      newCard.classList.add("user-card")
+      newCard.setAttribute("user-id", data.infoUserA._id)
+      newCard.innerHTML = 
+      `
+        <div class="user-avatar">
+          <img src="${data.infoUserA.avatar || 'https://cdn-icons-png.flaticon.com/512/1077/1077114.png'}" alt="${data.infoUserA.fullName}">
         </div>
-        <div class="inner-info">
-          <div class="inner-name">${data.infoUserA.fullName}</div>
-          <div class="inner-buttons">
-            <button
-              class="btn btn-sm btn-primary mr-1"
-              btn-accept-friend=${data.infoUserA._id}>
-              Chấp nhận
-            </button>
-
-            <button
-              class="btn btn-sm btn-secondary mr-1"
-              btn-refuse-friend=${data.infoUserA._id}>
-              Xóa
-            </button>
-
-            <button
-              class="btn btn-sm btn-secondary mr-1"
-              btn-deleted-friend
-              disabled>
-              Đã xóa
-            </button>
-
-            <button
-              class="btn btn-sm btn-primary mr-1"
-              btn-accepted-friend
-              disabled>
-              Đã chấp nhận
-            </button>
-          </div>
+        <div class="user-info">
+          <div class="user-name">${data.infoUserA.fullName}</div>
+          <div class="user-meta">Đã gửi lời mời kết bạn</div>
         </div>
-      </div>
-    `
-    dataUsersAccept.appendChild(newBoxUser)
-    // End Vẽ user ra giao diện
+        <div class="user-actions">
+          <button class="btn-action btn-success-action" btn-accept-friend="${data.infoUserA._id}">
+            <i class="fa-solid fa-check"></i><span> Chấp nhận</span>
+          </button>
+          <button class="btn-action btn-danger-action" btn-refuse-friend="${data.infoUserA._id}">
+            <i class="fa-solid fa-xmark"></i><span> Xóa</span>
+          </button>
+          <button class="btn-action btn-secondary-action" btn-deleted-friend disabled style="display: none;">Đã xóa</button>
+          <button class="btn-action btn-success-action" btn-accepted-friend disabled style="display: none;">Đã chấp nhận</button>
+        </div>
+      `
+      dataUsersAccept.appendChild(newCard)
 
-    // Xóa lời mời kết bạn
-    const btnRefuseFriend = newBoxUser.querySelector("[btn-refuse-friend]")
+      const btnRefuseFriend = newCard.querySelector("[btn-refuse-friend]")
       btnRefuseFriend.addEventListener("click",()=>{
-        btnRefuseFriend.closest(".box-user").classList.add("refuse")
-        const idB = btnRefuseFriend.getAttribute("btn-refuse-friend")
-        socket.emit("CLIENT_REFUSE_FRIEND", idB)
+        const card = btnRefuseFriend.closest(".user-card")
+        card.classList.add("refuse")
+        const aBtn = card.querySelector("[btn-accept-friend]")
+        const rBtn = card.querySelector("[btn-refuse-friend]")
+        const dBtn = card.querySelector("[btn-deleted-friend]")
+        if(aBtn) aBtn.style.display = "none"
+        if(rBtn) rBtn.style.display = "none"
+        if(dBtn) dBtn.style.display = "inline-flex"
+        const userId = btnRefuseFriend.getAttribute("btn-refuse-friend")
+        socket.emit("CLIENT_REFUSE_FRIEND", userId)
       })
-    // End Xóa lời mời kết bạn
 
-    // Chấp nhận lời mời kết bạn
-    const btnAcceptFriend = newBoxUser.querySelector("[btn-accept-friend]")
-    btnAcceptFriend.addEventListener("click",()=>{
-      btnAcceptFriend.closest(".box-user").classList.add("accepted")
-      const idB = btnAcceptFriend.getAttribute("btn-accept-friend")
-      socket.emit("CLIENT_ACCEPT_FRIEND", idB)
-    })
-    // End Chấp nhận lời mời kết bạn
-
+      const btnAcceptFriend = newCard.querySelector("[btn-accept-friend]")
+      btnAcceptFriend.addEventListener("click",()=>{
+        const card = btnAcceptFriend.closest(".user-card")
+        card.classList.add("accepted")
+        const aBtn = card.querySelector("[btn-accept-friend]")
+        const rBtn = card.querySelector("[btn-refuse-friend]")
+        const acBtn = card.querySelector("[btn-accepted-friend]")
+        if(aBtn) aBtn.style.display = "none"
+        if(rBtn) rBtn.style.display = "none"
+        if(acBtn) acBtn.style.display = "inline-flex"
+        const userId = btnAcceptFriend.getAttribute("btn-accept-friend")
+        socket.emit("CLIENT_ACCEPT_FRIEND", userId)
+      })
+    }
   }
-}
-// End Trang lời mời kết bạn
 
-  // Trang danh sách người dùng
   const dataUsersNotFriend = document.querySelector("[data-users-not-friend]")
   if(dataUsersNotFriend){
     const idB = dataUsersNotFriend.getAttribute("data-users-not-friend")
     if(idB == data.idB){
-      // Xóa A khỏi danh sách của B
-      const boxUserRemove = dataUsersNotFriend.querySelector(`[user-id="${data.infoUserA._id}"]`)
-      if(boxUserRemove){
-        dataUsersNotFriend.removeChild(boxUserRemove)
+      const userCard = dataUsersNotFriend.querySelector(`[user-id="${data.infoUserA._id}"]`)
+      if(userCard){
+        dataUsersNotFriend.removeChild(userCard)
       }
     }
   }
-  // End Trang danh sách người dùng
 })
-// SEVER_RETURN_INFO_ACCEPT_FRIEND
 
 // SERVER_RETURN_USER_ID_CANCEL_FRIEND
 socket.on("SERVER_RETURN_USER_ID_CANCEL_FRIEND", (data)=>{
   const dataUsersAccept = document.querySelector("[data-users-accept]")
+  if(!dataUsersAccept) return
   const idB = dataUsersAccept.getAttribute("data-users-accept")
   if(idB == data.idB){
-    // Xóa A khỏi danh sách của B
-    const boxUserRemove = dataUsersAccept.querySelector(`[user-id="${data.idA}"]`)
-    if(boxUserRemove){
-      dataUsersAccept.removeChild(boxUserRemove)
+    const userCard = dataUsersAccept.querySelector(`[user-id="${data.idA}"]`)
+    if(userCard){
+      dataUsersAccept.removeChild(userCard)
     }
   }
 })
-// SERVER_RETURN_USER_ID_CANCEL_FRIEND
 
 // SERVER_RETURN_USER_ONLINE
 socket.on("SERVER_RETURN_USER_ONLINE", (userId)=>{
-  const dataUsersFriend = document.querySelector("[data-users-friend]")
-  if(dataUsersFriend){
-    const boxUser =dataUsersFriend.querySelector(`[user-id="${userId}"]`)
-    if(boxUser){
-      boxUser.querySelector("[status]").setAttribute("status","online")
-    }
-  }
+  const dot = document.querySelector(`.conversation-item[href="/chat/${userId}"] .online-dot`)
+  if(dot) dot.classList.add("online")
 })
-// End SERVER_RETURN_USER_ONLINE
 
 // SERVER_RETURN_USER_OFFLINE
 socket.on("SERVER_RETURN_USER_OFFLINE", (userId)=>{
-  const dataUsersFriend = document.querySelector("[data-users-friend]")
-  if(dataUsersFriend){
-    const boxUser =dataUsersFriend.querySelector(`[user-id="${userId}"]`)
-    if(boxUser){
-      boxUser.querySelector("[status]").setAttribute("status","offline")
-    }
-  }
+  const dot = document.querySelector(`.conversation-item[href="/chat/${userId}"] .online-dot`)
+  if(dot) dot.classList.remove("online")
 })
-// End SERVER_RETURN_USER_OFFLINE
 
 // Unfriend
 const buttonsUnfriend = document.querySelectorAll("[button-unfriend]")
@@ -204,18 +186,12 @@ if(buttonsUnfriend.length>0){
     })
   })
 }
+
 socket.on("SERVER_RETURN_UNFRIEND", (data)=>{
   const dataUsersUnfriend = document.querySelector("[data-users-unfriend]")
   if(!dataUsersUnfriend) return
-  // Xóa A
   const boxUserA = dataUsersUnfriend.querySelector(`[user-id="${data.idA}"]`)
-  if(boxUserA){
-    boxUserA.remove()
-  }
-  // Xóa B
+  if(boxUserA) boxUserA.remove()
   const boxUserB = dataUsersUnfriend.querySelector(`[user-id="${data.idB}"]`)
-  if(boxUserB){
-    boxUserB.remove()
-  }
+  if(boxUserB) boxUserB.remove()
 })
-// End Unfriend
