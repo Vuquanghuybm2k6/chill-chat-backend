@@ -749,6 +749,80 @@ body {
   padding: 0 8px;
 }
 
+/* ===== MESSAGE IMAGES ===== */
+.message-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.message-images img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  object-fit: cover;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.message-images img:hover {
+  opacity: 0.85;
+}
+
+.outgoing .message-images {
+  justify-content: flex-end;
+}
+
+/* ===== IMAGE PREVIEW (input area) ===== */
+.image-preview {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 24px 0;
+  background: #fff;
+}
+
+.image-preview .preview-item {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #E0E0E0;
+}
+
+.image-preview .preview-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-preview .preview-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.image-preview .preview-remove:hover {
+  background: rgba(0,0,0,0.8);
+}
+
 /* ===== CHAT INPUT ===== */
 .chat-input-area {
   padding: 12px 24px 16px;

@@ -2,6 +2,35 @@ const chatSocket = require("../../sockets/client/chat.socket")
 const Chat = require("../../models/chat.model")
 const User = require("../../models/user.model")
 const RoomChat = require("../../models/room-chat.model")
+const cloudinary = require("cloudinary").v2
+const streamifier = require("streamifier")
+
+// [POST]: /chat/upload-images
+module.exports.uploadImages = async (req, res) => {
+  try {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: "No files uploaded" })
+    }
+    const urls = []
+    for (const file of req.files) {
+      const result = await new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: "chill-chat/images" },
+          (error, result) => {
+            if (result) resolve(result)
+            else reject(error)
+          }
+        )
+        streamifier.createReadStream(file.buffer).pipe(stream)
+      })
+      urls.push(result.secure_url)
+    }
+    res.json({ images: urls })
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
 // [GET]: /chat/:roomChatId
 module.exports.index = async (req, res) => {
   const roomChatId = req.params.roomChatId

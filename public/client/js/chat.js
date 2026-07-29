@@ -1,10 +1,35 @@
 const formSendData = document.querySelector(".chat-input-area .inner-form")
+let selectedFiles = []
+
 if(formSendData){
-  formSendData.addEventListener("submit", (e)=>{
+  formSendData.addEventListener("submit", async (e)=>{
     e.preventDefault()
     const content = e.target.elements.content.value
-    if(content){
-      socket.emit("CLIENT_SEND_MESSAGE", content)
+    let images = []
+
+    if(selectedFiles.length > 0){
+      const formData = new FormData() // tạo một đối tượng formdata mới chứa dữ liệu gửi lên server
+      selectedFiles.forEach(file => formData.append("images", file))
+      try {
+        const response = await fetch("/chat/upload-images", { // gửi request đến server
+          method: "POST",
+          body: formData
+        })
+        const data = await response.json()// chuyển response từ json thành object
+        images = data.images || []
+      } catch(err) {
+        console.error("Upload failed", err)
+      }
+      selectedFiles = []
+      if(fileInput) fileInput.value = ""
+      if(imagePreview){
+        imagePreview.style.display = "none"
+        imagePreview.innerHTML = ""
+      }
+    }
+
+    if(content || images.length > 0){
+      socket.emit("CLIENT_SEND_MESSAGE", { content, images })
       e.target.elements.content.value = ""
       socket.emit("CLIENT_STOP_TYPING")
     }
@@ -24,6 +49,55 @@ if(inputMessage){
   })
 }
 
+// File upload handling
+const fileInput = document.querySelector("input[type='file'][name='images']")
+const attachBtn = document.querySelector(".btn-attach")
+const imagePreview = document.querySelector(".image-preview")
+
+if(attachBtn && fileInput){
+  attachBtn.addEventListener("click", ()=>{
+    fileInput.click()
+  })
+
+  fileInput.addEventListener("change", ()=>{
+    selectedFiles = Array.from(fileInput.files)
+    renderPreview()
+  })
+}
+
+function renderPreview(){
+  if(!imagePreview) return
+  imagePreview.innerHTML = ""
+  if(selectedFiles.length === 0){
+    imagePreview.style.display = "none"
+    return
+  }
+  imagePreview.style.display = "flex"
+  selectedFiles.forEach((file, index)=>{
+    const reader = new FileReader()
+    const previewItem = document.createElement("div")
+    previewItem.classList.add("preview-item")
+    const img = document.createElement("img")
+    reader.onload = (e)=>{// sự kiện của FileReader, tự động chạy sau khi FileReader đọc xong
+      img.src = e.target.result
+    }
+    reader.readAsDataURL(file)
+    const removeBtn = document.createElement("button")
+    removeBtn.classList.add("preview-remove")
+    removeBtn.innerHTML = "&times;" // &times là kí tự x
+    removeBtn.addEventListener("click", ()=>{
+      selectedFiles.splice(index, 1) // bắt đầu xóa 1 phần tử từ vị trí index
+      renderPreview() // gọi lại preview
+      const dt = new DataTransfer()
+      selectedFiles.forEach(f => dt.items.add(f))
+      fileInput.files = dt.files
+    })
+    previewItem.appendChild(img)
+    previewItem.appendChild(removeBtn)
+    imagePreview.appendChild(previewItem)
+  })
+}
+
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
   const myId = document.querySelector("[my-id]")
   if(!myId) return
@@ -38,10 +112,21 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
     messageWrapper.classList.add("message-wrapper", "incoming")
     senderHtml = `<div class="message-sender">${data.fullName}</div>`
   }
+
+  let imagesHtml = ""
+  if(data.images && data.images.length > 0){
+    imagesHtml += `<div class="message-images">`
+    data.images.forEach(url => {
+      imagesHtml += `<img src="${url}" alt="Image">`
+    })
+    imagesHtml += `</div>`
+  }
+
   messageWrapper.innerHTML = 
   `
   ${senderHtml}
-  <div class="message-bubble">${data.content}</div>
+  ${data.content ? `<div class="message-bubble">${data.content}</div>` : ""}
+  ${imagesHtml}
   `
   const typingIndicator = body.querySelector(".chat-typing")
   if(typingIndicator){

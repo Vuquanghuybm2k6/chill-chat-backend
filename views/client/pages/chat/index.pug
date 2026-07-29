@@ -15,12 +15,19 @@ block main
       div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming"))
         if(chat.infoUser.id != user.id)
           .message-sender #{chat.infoUser.fullName}
-        .message-bubble #{chat.content}
+        if chat.content
+          .message-bubble #{chat.content}
+        if chat.images && chat.images.length > 0
+          .message-images
+            each image in chat.images
+              img(src=image)
     .chat-typing
   .chat-input-area
+    .image-preview
     form(class="inner-form" action="")
       button.btn-attach(type="button")
-        i.fa-regular.fa-face-smile
+        i.fa-solid.fa-paperclip
       input(type="text" placeholder="Nhập tin nhắn..." name="content" autocomplete="off")
       button.btn-send(type="submit")
         i.fa-solid.fa-paper-plane
+    input(type="file" name="images" accept="image/*" multiple hidden)

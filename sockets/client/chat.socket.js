@@ -18,19 +18,21 @@ module.exports = async (req,res) =>{
       })
     })
 
-    socket.on("CLIENT_SEND_MESSAGE", async (content)=>{
-      // Lưu vào db
+    socket.on("CLIENT_SEND_MESSAGE", async (data)=>{
+      const content = data.content || ""
+      const images = data.images || []
       const chat = new Chat({
         user_id: userId,
         content: content,
+        images: images,
         room_chat_id: roomChatId
       })
       await chat.save()
-      // Trả data về client
       _io.to(roomChatId).emit("SERVER_RETURN_MESSAGE",{
         userId: userId,
         fullName: fullName,
         content: content,
+        images: images,
         room_chat_id: roomChatId
       })
     })
