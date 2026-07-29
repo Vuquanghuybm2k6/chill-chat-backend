@@ -16,6 +16,7 @@ block main
         if(chat.infoUser.id != user.id)
           .message-sender #{chat.infoUser.fullName}
         .message-bubble #{chat.content}
+    .chat-typing
   .chat-input-area
     form(class="inner-form" action="")
       button.btn-attach(type="button")

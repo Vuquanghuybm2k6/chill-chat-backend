@@ -5,6 +5,19 @@ module.exports = async (req,res) =>{
   const roomChatId = req.params.roomChatId
   _io.once('connection', (socket)=>{
     socket.join(roomChatId)
+    socket.on("CLIENT_TYPING", ()=>{
+      socket.broadcast.to(roomChatId).emit("SERVER_RETURN_TYPING", {
+        userId: userId,
+        fullName: fullName
+      })
+    })
+
+    socket.on("CLIENT_STOP_TYPING", ()=>{
+      socket.broadcast.to(roomChatId).emit("SERVER_RETURN_STOP_TYPING", {
+        userId: userId
+      })
+    })
+
     socket.on("CLIENT_SEND_MESSAGE", async (content)=>{
       // Lưu vào db
       const chat = new Chat({
