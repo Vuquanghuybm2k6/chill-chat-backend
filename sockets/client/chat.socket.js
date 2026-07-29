@@ -18,6 +18,29 @@ module.exports = async (req,res) =>{
       })
     })
 
+    socket.on("CLIENT_RECALL_MESSAGE", async (messageId)=>{
+      const chat = await Chat.findOne({ _id: messageId, room_chat_id: roomChatId })
+      if(!chat || chat.recalled) return
+      if(chat.user_id !== userId){
+        socket.emit("SERVER_RETURN_ERROR", { message: "Không thể thu hồi tin nhắn của người khác" })
+        return
+      }
+      const now = Date.now()
+      const msgTime = new Date(chat.createdAt).getTime()
+      if(now - msgTime > 24 * 60 * 60 * 1000){
+        socket.emit("SERVER_RETURN_ERROR", { message: "Quá 24h không thể thu hồi" })
+        return
+      }
+      chat.recalled = true
+      chat.recalledAt = new Date()
+      await chat.save()
+      _io.to(roomChatId).emit("SERVER_RETURN_RECALL_MESSAGE", {
+        messageId: chat.id,
+        userId: userId,
+        fullName: fullName
+      })
+    })
+
     socket.on("CLIENT_DELETE_MESSAGE", async (messageId)=>{
       const chat = await Chat.findOne({ _id: messageId, room_chat_id: roomChatId })
       if(chat && !chat.deletedBy.includes(userId)){

@@ -12,29 +12,37 @@ block main
     .message-date-divider
       span Hôm nay
     each chat in chats
-      div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming") message-id=chat.id)
-        if(chat.infoUser.id != user.id)
-          .message-sender #{chat.infoUser.fullName}
-        .message-content
-          if chat.content
-            .message-bubble #{chat.content}
-          if chat.images && chat.images.length > 0
-            .message-images
-              each image in chat.images
-                img(src=image)
-          .message-actions
-            button.btn-more(type="button")
-              i.fa-solid.fa-ellipsis-vertical
-            .message-menu
-              button.menu-item(data-action="copy")
-                i.fa-regular.fa-copy
-                span Sao chép
-              button.menu-item(data-action="recall")
-                i.fa-solid.fa-rotate-left
-                span Thu hồi
-              button.menu-item(data-action="delete")
-                i.fa-regular.fa-trash-can
-                span Xóa
+      if chat.recalled
+        div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming"))
+          .message-content
+            .message-recalled
+              i.fa-solid.fa-rotate-left
+              span #{chat.infoUser.id == user.id ? "Bạn" : chat.infoUser.fullName} đã thu hồi một tin nhắn
+      else
+        div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming") message-id=chat.id)
+          if(chat.infoUser.id != user.id)
+            .message-sender #{chat.infoUser.fullName}
+          .message-content
+            if chat.content
+              .message-bubble #{chat.content}
+            if chat.images && chat.images.length > 0
+              .message-images
+                each image in chat.images
+                  img(src=image)
+            .message-actions
+              button.btn-more(type="button")
+                i.fa-solid.fa-ellipsis-vertical
+              .message-menu
+                button.menu-item(data-action="copy")
+                  i.fa-regular.fa-copy
+                  span Sao chép
+                if(chat.infoUser.id == user.id)
+                  button.menu-item(data-action="recall")
+                    i.fa-solid.fa-rotate-left
+                    span Thu hồi
+                button.menu-item(data-action="delete")
+                  i.fa-regular.fa-trash-can
+                  span Xóa
     .chat-typing
   .chat-input-area
     .image-preview

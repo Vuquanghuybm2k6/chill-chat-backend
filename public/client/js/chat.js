@@ -123,7 +123,7 @@ document.addEventListener("click", (e)=>{
       socket.emit("CLIENT_DELETE_MESSAGE", messageId)
     }
     else if(action === "recall"){
-      // TODO
+      socket.emit("CLIENT_RECALL_MESSAGE", messageId)
     }
     else if(action === "copy"){
       // TODO
@@ -132,6 +132,28 @@ document.addEventListener("click", (e)=>{
   }
 
   document.querySelectorAll(".message-actions.open").forEach(el => el.classList.remove("open"))
+})
+
+socket.on("SERVER_RETURN_ERROR", (data)=>{
+  alert(data.message)
+})
+
+socket.on("SERVER_RETURN_RECALL_MESSAGE", (data)=>{
+  const wrapper = document.querySelector(`.message-wrapper[message-id="${data.messageId}"]`)
+  if(!wrapper) return
+  const myId = document.querySelector("[my-id]")
+  const userId = myId ? myId.getAttribute("my-id") : ""
+  const isMine = userId == data.userId
+  wrapper.className = `message-wrapper ${isMine ? "outgoing" : "incoming"}`
+  wrapper.removeAttribute("message-id")
+  wrapper.innerHTML = `
+    <div class="message-content">
+      <div class="message-recalled">
+        <i class="fa-solid fa-rotate-left"></i>
+        <span>${isMine ? "Bạn" : data.fullName} đã thu hồi một tin nhắn</span>
+      </div>
+    </div>
+  `
 })
 
 socket.on("SERVER_RETURN_DELETE_MESSAGE", (data)=>{
@@ -171,6 +193,10 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
     imagesHtml += `</div>`
   }
 
+  const recallBtn = userId == data.userId
+    ? `<button class="menu-item" data-action="recall"><i class="fa-solid fa-rotate-left"></i><span>Thu hồi</span></button>`
+    : ""
+
   messageWrapper.innerHTML = 
   `
   ${senderHtml}
@@ -181,7 +207,7 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
       <button class="btn-more" type="button"><i class="fa-solid fa-ellipsis-vertical"></i></button>
       <div class="message-menu">
         <button class="menu-item" data-action="copy"><i class="fa-regular fa-copy"></i><span>Sao chép</span></button>
-        <button class="menu-item" data-action="recall"><i class="fa-solid fa-rotate-left"></i><span>Thu hồi</span></button>
+        ${recallBtn}
         <button class="menu-item" data-action="delete"><i class="fa-regular fa-trash-can"></i><span>Xóa</span></button>
       </div>
     </div>

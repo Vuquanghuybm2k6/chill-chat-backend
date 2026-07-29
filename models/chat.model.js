@@ -4,7 +4,12 @@ const chatSchema = new mongoose.Schema({
   room_chat_id: String,
   content: String,
   images: Array,
-  deletedBy: [String]
+  deletedBy: [String],
+  recalled: {
+    type: Boolean,
+    default: false
+  },
+  recalledAt: Date
 },{
   timestamps: true
 });
