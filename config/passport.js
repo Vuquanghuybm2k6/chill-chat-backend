@@ -1,7 +1,7 @@
 const passport = require("passport")
 const GoogleStrategy = require("passport-google-oauth20").Strategy
 const User = require("../models/user.model")
-const md5 = require("md5")
+const bcrypt = require("bcrypt")
 
 passport.use(new GoogleStrategy({
   clientID: process.env.GOOGLE_CLIENT_ID,
@@ -19,7 +19,7 @@ passport.use(new GoogleStrategy({
         fullName: profile.displayName,
         email,
         avatar: profile.photos?.[0]?.value || "",
-        password: md5(Math.random().toString(36)),
+        password: await bcrypt.hash(Math.random().toString(36), 10),
         statusOnline: "online"
       })
       await user.save()

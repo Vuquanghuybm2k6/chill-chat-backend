@@ -1,5 +1,5 @@
 const User = require("../../models/user.model")
-const md5 = require("md5")
+const bcrypt = require("bcrypt")
 const ForgotPassword = require("../../models/forgot-password.model")
 const RefreshToken = require("../../models/refresh-token.model")
 const generateHelper = require("../../helpers/client/generate")
@@ -42,7 +42,7 @@ module.exports.registerPost = async (req, res) => {
     return res.redirect(req.get("Referer"))
   }
   else{
-    req.body.password = md5(req.body.password)
+    req.body.password = await bcrypt.hash(req.body.password, 10)
     const user = new User(req.body)
     await user.save()
     await setRefreshTokenCookie(user.id, req, res)
@@ -70,7 +70,7 @@ module.exports.loginPost = async (req, res) => {
     res.redirect("/user/login")
   }
   else{
-    if(md5(req.body.password) == user.password){
+    if(await bcrypt.compare(req.body.password, user.password)){
       await setRefreshTokenCookie(user.id, req, res)
       await User.updateOne({
         _id: user.id
@@ -173,7 +173,7 @@ module.exports.editPatch = async (req, res) => {
   })
   if(!emailExist){
     if(req.body.password){
-      req.body.password = md5(req.body.password)
+      req.body.password = await bcrypt.hash(req.body.password, 10)
     }
     else{
       delete req.body.password
@@ -270,7 +270,7 @@ module.exports.resetPasswordPost = async(req,res) =>{
     await User.updateOne({
       _id: refreshDoc.userId
     },{
-      password: md5(password)
+      password: await bcrypt.hash(password, 10)
     })
     await RefreshToken.updateMany({ userId: refreshDoc.userId }, { revoked: true, revokedAt: new Date() })
     await setRefreshTokenCookie(refreshDoc.userId, req, res)
