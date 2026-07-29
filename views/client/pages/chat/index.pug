@@ -24,7 +24,10 @@ block main
             .message-sender #{chat.infoUser.fullName}
           .message-content
             if chat.content
-              .message-bubble #{chat.content}
+              .message-bubble
+                span #{chat.content}
+                if chat.edited
+                  span.edited-badge (đã chỉnh sửa)
             if chat.images && chat.images.length > 0
               .message-images
                 each image in chat.images
@@ -37,6 +40,9 @@ block main
                   i.fa-regular.fa-copy
                   span Sao chép
                 if(chat.infoUser.id == user.id)
+                  button.menu-item(data-action="edit")
+                    i.fa-regular.fa-pen-to-square
+                    span Chỉnh sửa
                   button.menu-item(data-action="recall")
                     i.fa-solid.fa-rotate-left
                     span Thu hồi

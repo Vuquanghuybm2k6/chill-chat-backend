@@ -41,6 +41,26 @@ module.exports = async (req,res) =>{
       })
     })
 
+    socket.on("CLIENT_EDIT_MESSAGE", async ({ messageId, content })=>{
+      if(!content.trim()) return
+      const chat = await Chat.findOne({ _id: messageId, room_chat_id: roomChatId })
+      if(!chat || chat.user_id !== userId || chat.recalled) return
+      const now = Date.now()
+      const msgTime = new Date(chat.createdAt).getTime()
+      if(now - msgTime > 24 * 60 * 60 * 1000){
+        socket.emit("SERVER_RETURN_ERROR", { message: "Quá 24h không thể chỉnh sửa" })
+        return
+      }
+      chat.content = content
+      chat.edited = true
+      chat.editedAt = new Date()
+      await chat.save()
+      _io.to(roomChatId).emit("SERVER_RETURN_EDIT_MESSAGE", {
+        messageId: chat.id,
+        content: content
+      })
+    })
+
     socket.on("CLIENT_DELETE_MESSAGE", async (messageId)=>{
       const chat = await Chat.findOne({ _id: messageId, room_chat_id: roomChatId })
       if(chat && !chat.deletedBy.includes(userId)){

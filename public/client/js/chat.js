@@ -125,6 +125,9 @@ document.addEventListener("click", (e)=>{
     else if(action === "recall"){
       socket.emit("CLIENT_RECALL_MESSAGE", messageId)
     }
+    else if(action === "edit"){
+      enterEditMode(messageWrapper)
+    }
     else if(action === "copy"){
       // TODO
     }
@@ -132,6 +135,76 @@ document.addEventListener("click", (e)=>{
   }
 
   document.querySelectorAll(".message-actions.open").forEach(el => el.classList.remove("open"))
+})
+
+// Edit mode
+function enterEditMode(wrapper){
+  const bubble = wrapper.querySelector(".message-bubble")
+  if(!bubble) return
+  const currentText = bubble.querySelector("span")?.textContent || bubble.textContent
+
+  const bubbleWidth = bubble.offsetWidth
+  const bubbleHeight = bubble.offsetHeight
+  bubble.classList.add("editing")
+  bubble.style.width = bubbleWidth + "px"
+  bubble.style.height = bubbleHeight + "px"
+  bubble.innerHTML = `<textarea class="edit-input">${currentText}</textarea>`
+
+  const input = bubble.querySelector(".edit-input")
+  if(!input) return
+  input.focus()
+  input.setSelectionRange(input.value.length, input.value.length)
+
+  const messageId = wrapper.getAttribute("message-id")
+
+  function saveEdit(){
+    const newContent = input.value.trim()
+    if(newContent && newContent !== currentText.trim()){
+      socket.emit("CLIENT_EDIT_MESSAGE", { messageId, content: newContent })
+    } else {
+      revertBubble(bubble, currentText)
+    }
+  }
+
+  function revertBubble(bubble, text){
+    const edited = bubble.querySelector(".edited-badge")
+    const badgeHtml = edited ? `<span class="edited-badge">(đã chỉnh sửa)</span>` : ""
+    bubble.classList.remove("editing")
+    bubble.style.width = ""
+    bubble.style.height = ""
+    bubble.innerHTML = `<span>${text}</span>${badgeHtml}`
+  }
+
+  function autoResize(){
+    input.style.height = "auto"
+    input.style.height = input.scrollHeight + "px"
+    bubble.style.height = (input.scrollHeight + 20) + "px"
+  }
+
+  input.addEventListener("input", autoResize)
+
+  input.addEventListener("keydown", (e)=>{
+    if(e.key === "Enter" && !e.shiftKey){
+      e.preventDefault()
+      input.blur()
+    }
+    if(e.key === "Escape"){
+      revertBubble(bubble, currentText)
+    }
+  })
+
+  input.addEventListener("blur", saveEdit)
+}
+
+socket.on("SERVER_RETURN_EDIT_MESSAGE", (data)=>{
+  const wrapper = document.querySelector(`.message-wrapper[message-id="${data.messageId}"]`)
+  if(!wrapper) return
+  const bubble = wrapper.querySelector(".message-bubble")
+  if(!bubble) return
+  bubble.classList.remove("editing")
+  bubble.style.width = ""
+  bubble.style.height = ""
+  bubble.innerHTML = `<span>${data.content}</span><span class="edited-badge">(đã chỉnh sửa)</span>`
 })
 
 socket.on("SERVER_RETURN_ERROR", (data)=>{
@@ -193,21 +266,22 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
     imagesHtml += `</div>`
   }
 
-  const recallBtn = userId == data.userId
-    ? `<button class="menu-item" data-action="recall"><i class="fa-solid fa-rotate-left"></i><span>Thu hồi</span></button>`
+  const ownerBtns = userId == data.userId
+    ? `<button class="menu-item" data-action="edit"><i class="fa-regular fa-pen-to-square"></i><span>Chỉnh sửa</span></button>
+       <button class="menu-item" data-action="recall"><i class="fa-solid fa-rotate-left"></i><span>Thu hồi</span></button>`
     : ""
 
   messageWrapper.innerHTML = 
   `
   ${senderHtml}
   <div class="message-content">
-    ${data.content ? `<div class="message-bubble">${data.content}</div>` : ""}
+    ${data.content ? `<div class="message-bubble"><span>${data.content}</span></div>` : ""}
     ${imagesHtml}
     <div class="message-actions">
       <button class="btn-more" type="button"><i class="fa-solid fa-ellipsis-vertical"></i></button>
       <div class="message-menu">
         <button class="menu-item" data-action="copy"><i class="fa-regular fa-copy"></i><span>Sao chép</span></button>
-        ${recallBtn}
+        ${ownerBtns}
         <button class="menu-item" data-action="delete"><i class="fa-regular fa-trash-can"></i><span>Xóa</span></button>
       </div>
     </div>

@@ -9,7 +9,12 @@ const chatSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  recalledAt: Date
+  recalledAt: Date,
+  edited: {
+    type: Boolean,
+    default: false
+  },
+  editedAt: Date
 },{
   timestamps: true
 });
