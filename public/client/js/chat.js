@@ -98,6 +98,54 @@ function renderPreview(){
   })
 }
 
+// Message actions (three-dot menu)
+document.addEventListener("click", (e)=>{
+  const moreBtn = e.target.closest(".btn-more")
+  if(moreBtn){
+    e.stopPropagation()
+    const actions = moreBtn.closest(".message-actions")
+    const isOpen = actions.classList.contains("open")
+    document.querySelectorAll(".message-actions.open").forEach(el => el.classList.remove("open"))
+    if(!isOpen) actions.classList.add("open")
+    return
+  }
+
+  const menuItem = e.target.closest(".menu-item")
+  if(menuItem){
+    const action = menuItem.dataset.action
+    const messageWrapper = menuItem.closest(".message-wrapper")
+    if(!messageWrapper) return
+    const messageId = messageWrapper.getAttribute("message-id")
+
+    menuItem.closest(".message-actions").classList.remove("open")
+
+    if(action === "delete"){
+      socket.emit("CLIENT_DELETE_MESSAGE", messageId)
+    }
+    else if(action === "recall"){
+      // TODO
+    }
+    else if(action === "copy"){
+      // TODO
+    }
+    return
+  }
+
+  document.querySelectorAll(".message-actions.open").forEach(el => el.classList.remove("open"))
+})
+
+socket.on("SERVER_RETURN_DELETE_MESSAGE", (data)=>{
+  const messageWrapper = document.querySelector(`.message-wrapper[message-id="${data.messageId}"]`)
+  if(messageWrapper){
+    messageWrapper.style.transition = "opacity 0.3s, transform 0.3s"
+    messageWrapper.style.opacity = "0"
+    messageWrapper.style.transform = "scale(0.8)"
+    setTimeout(()=>{
+      messageWrapper.remove()
+    }, 300)
+  }
+})
+
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
   const myId = document.querySelector("[my-id]")
   if(!myId) return
@@ -112,6 +160,7 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
     messageWrapper.classList.add("message-wrapper", "incoming")
     senderHtml = `<div class="message-sender">${data.fullName}</div>`
   }
+  messageWrapper.setAttribute("message-id", data.messageId)
 
   let imagesHtml = ""
   if(data.images && data.images.length > 0){
@@ -125,8 +174,18 @@ socket.on("SERVER_RETURN_MESSAGE", (data)=>{
   messageWrapper.innerHTML = 
   `
   ${senderHtml}
-  ${data.content ? `<div class="message-bubble">${data.content}</div>` : ""}
-  ${imagesHtml}
+  <div class="message-content">
+    ${data.content ? `<div class="message-bubble">${data.content}</div>` : ""}
+    ${imagesHtml}
+    <div class="message-actions">
+      <button class="btn-more" type="button"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+      <div class="message-menu">
+        <button class="menu-item" data-action="copy"><i class="fa-regular fa-copy"></i><span>Sao chép</span></button>
+        <button class="menu-item" data-action="recall"><i class="fa-solid fa-rotate-left"></i><span>Thu hồi</span></button>
+        <button class="menu-item" data-action="delete"><i class="fa-regular fa-trash-can"></i><span>Xóa</span></button>
+      </div>
+    </div>
+  </div>
   `
   const typingIndicator = body.querySelector(".chat-typing")
   if(typingIndicator){

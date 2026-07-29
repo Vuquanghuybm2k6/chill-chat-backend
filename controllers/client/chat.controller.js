@@ -61,7 +61,8 @@ module.exports.index = async (req, res) => {
   })
 
   // Lấy messages của room hiện tại
-  const chats = await Chat.find({deleted: false, room_chat_id: roomChatId})
+  let chats = await Chat.find({ room_chat_id: roomChatId })
+  chats = chats.filter(chat => !chat.deletedBy.includes(userId)) // lấy ra những đoạn tin nhắn mà người dùng chưa xóa
   for(const chat of chats){
     const infoUser = await User.findOne({_id: chat.user_id, deleted: false}).select("fullName avatar")
     chat.infoUser = infoUser

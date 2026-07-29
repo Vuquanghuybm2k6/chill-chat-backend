@@ -18,6 +18,15 @@ module.exports = async (req,res) =>{
       })
     })
 
+    socket.on("CLIENT_DELETE_MESSAGE", async (messageId)=>{
+      const chat = await Chat.findOne({ _id: messageId, room_chat_id: roomChatId })
+      if(chat && !chat.deletedBy.includes(userId)){
+        chat.deletedBy.push(userId)
+        await chat.save()
+      }
+      socket.emit("SERVER_RETURN_DELETE_MESSAGE", { messageId })
+    })
+
     socket.on("CLIENT_SEND_MESSAGE", async (data)=>{
       const content = data.content || ""
       const images = data.images || []
@@ -29,6 +38,7 @@ module.exports = async (req,res) =>{
       })
       await chat.save()
       _io.to(roomChatId).emit("SERVER_RETURN_MESSAGE",{
+        messageId: chat.id,
         userId: userId,
         fullName: fullName,
         content: content,

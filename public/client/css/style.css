@@ -721,7 +721,6 @@ body {
 }
 
 .message-bubble {
-  max-width: 65%;
   padding: 10px 16px;
   font-size: 15px;
   line-height: 1.45;
@@ -747,6 +746,137 @@ body {
   color: #aaa;
   margin-top: 3px;
   padding: 0 8px;
+}
+
+/* ===== MESSAGE CONTENT WRAPPER ===== */
+.message-content {
+  position: relative;
+  max-width: 65%;
+}
+
+.message-wrapper.outgoing .message-content {
+  align-self: flex-end;
+}
+
+.message-wrapper.incoming .message-content {
+  align-self: flex-start;
+}
+
+/* ===== MESSAGE ACTIONS (three-dot menu) ===== */
+.message-actions {
+  position: absolute;
+  bottom: 4px;
+  z-index: 10;
+}
+
+.message-wrapper.outgoing .message-actions {
+  left: -28px;
+}
+
+.message-wrapper.incoming .message-actions {
+  right: -28px;
+}
+
+.btn-more {
+  display: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.08);
+  color: #666;
+  font-size: 12px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-more:hover {
+  background: rgba(0,0,0,0.15);
+  color: #333;
+}
+
+.message-wrapper:hover .btn-more {
+  display: flex;
+}
+
+.message-menu {
+  display: none;
+  position: absolute;
+  bottom: 28px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  padding: 4px;
+  min-width: 150px;
+  animation: menuFadeIn 0.15s ease;
+}
+
+.message-wrapper.outgoing .message-menu {
+  left: 0;
+  transform-origin: bottom left;
+}
+
+.message-wrapper.incoming .message-menu {
+  right: 0;
+  transform-origin: bottom right;
+}
+
+.message-actions.open .message-menu {
+  display: block;
+}
+
+.message-actions.open .btn-more {
+  display: flex;
+  background: rgba(0,0,0,0.1);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1A1A1A;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+
+.menu-item:hover {
+  background: #F0F2F5;
+}
+
+.menu-item i {
+  width: 18px;
+  text-align: center;
+  font-size: 14px;
+  color: #666;
+}
+
+.menu-item[data-action="delete"]:hover {
+  color: #E53935;
+}
+
+.menu-item[data-action="delete"]:hover i {
+  color: #E53935;
+}
+
+@keyframes menuFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ===== MESSAGE IMAGES ===== */
@@ -1636,8 +1766,11 @@ body {
     padding: 8px 12px 12px;
   }
 
-  .message-bubble {
+  .message-content {
     max-width: 85%;
+  }
+
+  .message-bubble {
     font-size: 14px;
     padding: 8px 14px;
   }
@@ -1853,8 +1986,11 @@ body {
     font-size: 14px;
   }
 
-  .message-bubble {
+  .message-content {
     max-width: 90%;
+  }
+
+  .message-bubble {
     font-size: 13px;
     padding: 7px 12px;
   }
