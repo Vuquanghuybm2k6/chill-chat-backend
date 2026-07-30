@@ -67,6 +67,35 @@ module.exports.accept = async(req,res) =>{
   })
 }
 
+// [GET]: /users/search
+module.exports.search = async (req, res) => {
+  const { q } = req.query
+  if (!q || q.trim().length === 0) {
+    return res.json({ users: [] })
+  }
+  const userId = res.locals.user.id
+  const myUser = await User.findOne({ _id: userId })
+  const friendListId = myUser.friendList.map(item => item.user_id)
+  const users = await User.find({
+    _id: { $ne: userId },
+    fullName: { $regex: q.trim(), $options: "i" },
+    deleted: false,
+    status: "active"
+  }).select("id fullName avatar statusOnline")
+  const result = users.map(user => {
+    let relation = "none"
+    if (friendListId.includes(user.id)) {
+      relation = "friend"
+    } else if (myUser.requestFriends.includes(user.id)) {
+      relation = "requested"
+    } else if (myUser.acceptFriends.includes(user.id)) {
+      relation = "accept"
+    }
+    return { ...user.toObject(), relation }
+  })
+  res.json({ users: result })
+}
+
 // [GET]: /users/friends
 module.exports.friends = async(req,res) =>{
   usersSocket(req,res)

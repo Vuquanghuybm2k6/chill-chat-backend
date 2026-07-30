@@ -62,6 +62,52 @@ if(match){
   }
 }
 
+// Search filter
+const searchInput = document.getElementById("sidebar-search-input")
+
+function filterItems(query) {
+  const q = query.toLowerCase().trim()
+
+  // Filter sidebar conversations (Tin nhắn tab)
+  document.querySelectorAll(".conversation-item").forEach(item => {
+    const name = item.querySelector(".conv-name")?.textContent?.toLowerCase() || ""
+    item.style.display = (!q || name.includes(q)) ? "" : "none"
+  })
+
+  // Show/hide section headers based on visible children
+  document.querySelectorAll(".section-header").forEach(header => {
+    const panel = header.closest(".sidebar-panel") || header.parentElement
+    const visibleItems = header.nextElementSibling
+      ? header.nextElementSibling.matches(".conversation-item")
+        ? 1 : 0
+      : 0
+    // Simple approach: check all conversation items in the same panel
+    const panelItems = panel.querySelectorAll(".conversation-item")
+    const hasVisible = Array.from(panelItems).some(el => el.style.display !== "none")
+    header.style.display = (!q || hasVisible) ? "" : "none"
+  })
+
+  // Hide empty state if search is active
+  document.querySelectorAll(".sidebar-empty").forEach(el => {
+    if (q) {
+      el.style.display = "none"
+    } else {
+      el.style.display = ""
+    }
+  })
+
+  // Filter user list on contact pages (bạn bè, khám phá, lời mời, đã gửi)
+  document.querySelectorAll(".user-list .user-card").forEach(card => {
+    const name = card.querySelector(".user-name")?.textContent?.toLowerCase() || ""
+    card.style.display = (!q || name.includes(q)) ? "" : "none"
+  })
+}
+
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    filterItems(searchInput.value)
+  })
+}
 // Mobile responsive: show content, hide sidebar on content pages
 function setupMobileView(){
   const sidebar = document.querySelector(".sidebar")
