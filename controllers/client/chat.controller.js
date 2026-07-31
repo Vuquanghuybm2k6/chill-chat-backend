@@ -73,14 +73,16 @@ module.exports.index = async (req, res) => {
 
   // Lấy thông tin room hiện tại
   const currentRoom = await RoomChat.findOne({_id: roomChatId})
-  let roomTitle = "Chat"
-  let roomAvatar = ""
-  if(currentRoom.typeRoom === "friend"){
-    const otherUserId = currentRoom.users.find(u => u.user_id != userId)
-    if(otherUserId){
-      const otherUser = await User.findOne({_id: otherUserId.user_id}).select("fullName avatar statusOnline")
+  let otherUserId = ""
+  let otherUserStatus = ""
+  if (currentRoom.typeRoom === "friend") {
+    const other = currentRoom.users.find(u => u.user_id != userId)
+    if (other) {
+      otherUserId = other.user_id
+      const otherUser = await User.findOne({ _id: other.user_id }).select("fullName avatar statusOnline")
       roomTitle = otherUser.fullName
       roomAvatar = otherUser.avatar
+      otherUserStatus = otherUser.statusOnline
     }
   } else {
     roomTitle = currentRoom.title
@@ -92,6 +94,8 @@ module.exports.index = async (req, res) => {
     conversations: conversations,
     roomChatId: roomChatId,
     roomTitle: roomTitle,
-    roomAvatar: roomAvatar
+    roomAvatar: roomAvatar,
+    otherUserId: otherUserId,
+    otherUserStatus: otherUserStatus
   })
 }

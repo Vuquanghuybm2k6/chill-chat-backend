@@ -75,9 +75,6 @@ module.exports.loginPost = async (req, res) => {
       await User.updateOne({
         _id: user.id
       },{statusOnline:"online"})
-      _io.once('connection',(socket)=>{
-        socket.broadcast.emit("SERVER_RETURN_USER_ONLINE", user.id)
-      })
       req.flash("success", "Đăng nhập thành công")
       res.redirect("/")
     }
@@ -88,22 +85,22 @@ module.exports.loginPost = async (req, res) => {
   }
 }
 
-// [GET]: /user/logout
+// [POST]: /user/logout
 module.exports.logout = async (req, res) => {
   const refreshTokenCookie = req.cookies.refreshToken
   if (refreshTokenCookie) {
     await RefreshToken.updateOne({ token: refreshTokenCookie }, { revoked: true, revokedAt: new Date() })
   }
   res.clearCookie("refreshToken")
-  await User.updateOne(
-    {
-      _id: res.locals.user.id
-    },{
-      statusOnline:"offline"
-    })
-    _io.once('connection',(socket)=>{
-        socket.broadcast.emit("SERVER_RETURN_USER_OFFLINE", res.locals.user.id)
-      })
+
+  // Chỉ set offline khi đây là thiết bị cuối cùng đang kết nối
+  // (nếu còn thiết bị/socket khác của cùng tài khoản thì giữ nguyên online)
+  const userId = res.locals.user.id
+  const remainingSockets = _userSockets[userId] || []
+  if (remainingSockets.length <= 1) {
+    await User.updateOne({ _id: userId }, { statusOnline: "offline" })
+    _io.emit("SERVER_RETURN_USER_OFFLINE", userId)
+  }
   res.redirect("/user/login")
 }
 

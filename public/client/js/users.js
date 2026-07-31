@@ -75,6 +75,18 @@ socket.on("SERVER_RETURN_LENGTH_ACCEPT_FRIEND", (data)=>{
   const userId = badgeUsersAccept.getAttribute("badge-users-accept")
   if(userId == data.idB){
     badgeUsersAccept.innerHTML = data.lengthAcceptFriend
+    badgeUsersAccept.style.display = (parseInt(data.lengthAcceptFriend) === 0) ? "none" : ""
+  }
+})
+
+// SERVER_RETURN_LENGTH_REQUEST_FRIEND
+socket.on("SERVER_RETURN_LENGTH_REQUEST_FRIEND", (data)=>{
+  const badgeUsersRequest = document.querySelector("[badge-users-request]")
+  if(!badgeUsersRequest) return
+  const userId = badgeUsersRequest.getAttribute("badge-users-request")
+  if(userId == data.idA){
+    badgeUsersRequest.innerHTML = data.lengthRequestFriend
+    badgeUsersRequest.style.display = (parseInt(data.lengthRequestFriend) === 0) ? "none" : ""
   }
 })
 
@@ -164,16 +176,57 @@ socket.on("SERVER_RETURN_USER_ID_CANCEL_FRIEND", (data)=>{
   }
 })
 
-// SERVER_RETURN_USER_ONLINE
+// SERVER_RETURN_USER_ONLINE / SERVER_RETURN_USER_OFFLINE
+function setUserOnlineStatus(userId, online) {
+  // 1. Sidebar tin nhắn (chỉ bạn bè)
+  document.querySelectorAll(`.conversation-item[data-user-id="${userId}"]`).forEach(item => {
+    if (item.getAttribute("data-friend") !== "true") return
+    const info = item.querySelector(".conv-info")
+    if (!info) return
+    let el = item.querySelector(".conv-online-text")
+    if (online) {
+      if (!el) {
+        el = document.createElement("div")
+        el.className = "conv-online-text"
+        el.textContent = "Online"
+        info.appendChild(el)
+      }
+    } else if (el) {
+      el.remove()
+    }
+  })
+
+  // 2. Trang danh sách bạn bè
+  const card = document.querySelector(`.user-card[user-id="${userId}"]`)
+  if (card) {
+    const info = card.querySelector(".user-info")
+    let el = card.querySelector(".conv-online-text")
+    if (online) {
+      if (!el) {
+        el = document.createElement("div")
+        el.className = "conv-online-text"
+        el.textContent = "Online"
+        info.appendChild(el)
+      }
+    } else if (el) {
+      el.remove()
+    }
+  }
+
+  // 3. Header chat (nếu đang mở chat với người này)
+  const header = document.querySelector(`.chat-header[data-user-id="${userId}"]`)
+  if (header) {
+    const status = header.querySelector(".chat-header-status")
+    if (status) status.textContent = online ? "Đang hoạt động" : "Đang ngoại tuyến"
+  }
+}
+
 socket.on("SERVER_RETURN_USER_ONLINE", (userId)=>{
-  const dot = document.querySelector(`.conversation-item[href="/chat/${userId}"] .online-dot`)
-  if(dot) dot.classList.add("online")
+  setUserOnlineStatus(userId, true)
 })
 
-// SERVER_RETURN_USER_OFFLINE
 socket.on("SERVER_RETURN_USER_OFFLINE", (userId)=>{
-  const dot = document.querySelector(`.conversation-item[href="/chat/${userId}"] .online-dot`)
-  if(dot) dot.classList.remove("online")
+  setUserOnlineStatus(userId, false)
 })
 
 // Unfriend

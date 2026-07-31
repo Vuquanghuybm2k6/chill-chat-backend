@@ -2,14 +2,14 @@ require('dotenv').config()
 const express = require('express')
 const app = express()
 const port = process.env.PORT
-
+const User = require("./models/user.model")
 const routeClient = require("./routes/client/index.route")
 
 // Kết nối với db
 const database = require("./config/database")
 database.connect()
 // End Kết nối với db
-
+User.updateMany({}, { statusOnline: "offline" }).catch(() => {})
 // Flash
 const session = require("express-session")
 const cookieParser = require("cookie-parser")
@@ -62,14 +62,26 @@ const userSockets = {}
 global._userSockets = userSockets
 
 io.on("connection", (socket) => {
+  const wasOnline = !!(userSockets[socket.userId] && userSockets[socket.userId].length > 0)
   if (!userSockets[socket.userId]) userSockets[socket.userId] = []
   userSockets[socket.userId].push(socket.id)
+
+  // Socket đầu tiên → user lên online + báo realtime
+  if (!wasOnline) {
+    User.updateOne({ _id: socket.userId }, { statusOnline: "online" }).catch(() => {})
+    _io.emit("SERVER_RETURN_USER_ONLINE", socket.userId)
+  }
 
   socket.on("disconnect", () => {
     const list = userSockets[socket.userId]
     if (list) {
       userSockets[socket.userId] = list.filter(id => id !== socket.id)
-      if (userSockets[socket.userId].length === 0) delete userSockets[socket.userId]
+      // Mất socket cuối cùng → user xuống offline + báo realtime
+      if (userSockets[socket.userId].length === 0) {
+        delete userSockets[socket.userId]
+        User.updateOne({ _id: socket.userId }, { statusOnline: "offline" }).catch(() => {})
+        _io.emit("SERVER_RETURN_USER_OFFLINE", socket.userId)
+      }
     }
   })
 })

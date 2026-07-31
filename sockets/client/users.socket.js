@@ -40,6 +40,10 @@ module.exports = async (req,res) =>{
       const infoUserB = await User.findOne({_id: idB})
       const lengthAcceptFriend = infoUserB.acceptFriends.length
       socket.broadcast.emit("SERVER_RETURN_LENGTH_ACCEPT_FRIEND",({idB: idB, lengthAcceptFriend: lengthAcceptFriend}))
+      // Cập nhật số lượng lời mời đã gửi cho A
+      const infoUserACount = await User.findOne({_id: idA})
+      const lengthRequestFriend = infoUserACount.requestFriends.length
+      _io.emit("SERVER_RETURN_LENGTH_REQUEST_FRIEND", {idA: idA, lengthRequestFriend: lengthRequestFriend})
       // Lấy thông tin của A và trả về cho B
       const infoUserA = await User.findOne({
         _id: idA
@@ -100,6 +104,10 @@ module.exports = async (req,res) =>{
         idB: idB,
         lengthAcceptFriend: lengthAcceptFriend
       })
+      // Cập nhật số lượng lời mời đã gửi cho A
+      const infoUserACount = await User.findOne({_id: idA})
+      const lengthRequestFriend = infoUserACount.requestFriends.length
+      _io.emit("SERVER_RETURN_LENGTH_REQUEST_FRIEND", {idA: idA, lengthRequestFriend: lengthRequestFriend})
 
       // Lấy userId của A để trả về cho B
       socket.broadcast.emit("SERVER_RETURN_USER_ID_CANCEL_FRIEND",{
@@ -139,6 +147,12 @@ module.exports = async (req,res) =>{
           }
         })
       }
+
+      // Cập nhật số lượng lời mời sau khi từ chối
+      const infoUserACount = await User.findOne({_id: idA})
+      _io.emit("SERVER_RETURN_LENGTH_ACCEPT_FRIEND", {idB: idA, lengthAcceptFriend: infoUserACount.acceptFriends.length})
+      const infoUserBCount = await User.findOne({_id: idB})
+      _io.emit("SERVER_RETURN_LENGTH_REQUEST_FRIEND", {idA: idB, lengthRequestFriend: infoUserBCount.requestFriends.length})
     })
 
     // A đồng ý kết bạn với B
@@ -201,6 +215,12 @@ module.exports = async (req,res) =>{
           })
         }
       }
+
+      // Cập nhật số lượng lời mời sau khi đồng ý
+      const infoUserACount = await User.findOne({_id: idA})
+      _io.emit("SERVER_RETURN_LENGTH_ACCEPT_FRIEND", {idB: idA, lengthAcceptFriend: infoUserACount.acceptFriends.length})
+      const infoUserBCount = await User.findOne({_id: idB})
+      _io.emit("SERVER_RETURN_LENGTH_REQUEST_FRIEND", {idA: idB, lengthRequestFriend: infoUserBCount.requestFriends.length})
     })
     // A hủy kết bạn với B 
     socket.on("CLIENT_UNFRIEND", async(idB)=>{

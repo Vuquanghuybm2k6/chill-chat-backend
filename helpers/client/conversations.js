@@ -57,6 +57,7 @@ module.exports.getConversations = async (userId) => {
     const stat = statsMap[room.id]
     conversations.push({
       roomChatId: room.id,
+      userId: otherUser.id, 
       fullName: otherUser.fullName,
       avatar: otherUser.avatar,
       statusOnline: otherUser.statusOnline,
@@ -70,6 +71,7 @@ module.exports.getConversations = async (userId) => {
     const stat = statsMap[room.id]
     conversations.push({
       roomChatId: room.id,
+      userId: "",
       fullName: room.title,
       avatar: "",
       statusOnline: "",

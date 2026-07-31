@@ -26,9 +26,6 @@ module.exports.googleCallback = async (req, res) => {
     const user = req.user
     await setRefreshTokenCookie(user.id, req, res)
     await User.updateOne({ _id: user.id }, { statusOnline: "online" })
-    _io.once("connection", (socket) => {
-      socket.broadcast.emit("SERVER_RETURN_USER_ONLINE", user.id)
-    })
     req.flash("success", "Đăng nhập thành công")
     res.redirect("/")
   } catch (error) {

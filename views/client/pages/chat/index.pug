@@ -1,13 +1,13 @@
 extends ../../layouts/default.pug
 block main
-  .chat-header
+  .chat-header(data-user-id=otherUserId)
     a.btn-back-mobile(href="/")
       i.fa-solid.fa-arrow-left
     .chat-header-avatar
       img(src=(roomAvatar ? roomAvatar : (roomTitle == "Trang chủ" ? "https://cdn-icons-png.flaticon.com/512/2353/2353549.png" : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png")), alt=roomTitle)
     .chat-header-info
       h3 #{roomTitle}
-      p Đang hoạt động
+      p.chat-header-status #{otherUserStatus == "online" ? "Đang hoạt động" : (otherUserStatus ? "Đang ngoại tuyến" : "Đang hoạt động")}
   .chat-messages(room-chat-id=roomChatId my-id=user.id)
     .message-date-divider
       span Hôm nay
