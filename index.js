@@ -57,6 +57,22 @@ io.use((socket, next) => {
     return next(new Error("Invalid access token"))
   }
 })
+
+const userSockets = {}
+global._userSockets = userSockets
+
+io.on("connection", (socket) => {
+  if (!userSockets[socket.userId]) userSockets[socket.userId] = []
+  userSockets[socket.userId].push(socket.id)
+
+  socket.on("disconnect", () => {
+    const list = userSockets[socket.userId]
+    if (list) {
+      userSockets[socket.userId] = list.filter(id => id !== socket.id)
+      if (userSockets[socket.userId].length === 0) delete userSockets[socket.userId]
+    }
+  })
+})
 // End Socket io
 
 const passport = require("./config/passport")

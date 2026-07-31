@@ -1,3 +1,87 @@
+// Notifications
+let unreadCount = 0
+const originalTitle = document.title
+
+function updateTitle(count) {
+  unreadCount = count
+  document.title = count > 0 ? `(${count}) ${originalTitle}` : originalTitle
+}
+
+function playNotificationSound() {
+  try {
+    const audio = new Audio("/client/sound/notification.mp3")
+    audio.volume = 0.4
+    audio.play().catch(() => {})
+  } catch (e) { /* fallback */ }
+}
+
+function showToast({ title, message, avatar, link }) {
+  const container = document.getElementById("toast-container") || (() => {
+    const c = document.createElement("div")
+    c.id = "toast-container"
+    document.body.appendChild(c)
+    return c
+  })()
+  const toast = document.createElement("div")
+  toast.className = "toast-item"
+  const avatarHtml = avatar
+    ? `<img src="${avatar}" alt="" onerror="this.style.display='none'">`
+    : `<div class="toast-avatar-placeholder"><i class="fa-solid fa-bell"></i></div>`
+  toast.innerHTML = `
+    <div class="toast-avatar">${avatarHtml}</div>
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      <div class="toast-message">${message}</div>
+    </div>
+    <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>
+  `
+  if (link) {
+    toast.style.cursor = "pointer"
+    toast.addEventListener("click", (e) => {
+      if (e.target.closest(".toast-close")) return
+      window.location.href = link
+    })
+  }
+  toast.querySelector(".toast-close").addEventListener("click", (e) => {
+    e.stopPropagation()
+    toast.remove()
+  })
+  container.appendChild(toast)
+  requestAnimationFrame(() => toast.classList.add("show"))
+  setTimeout(() => {
+    toast.classList.remove("show")
+    setTimeout(() => toast.remove(), 300)
+  }, 4000)
+  playNotificationSound()
+  updateTitle(unreadCount + 1)
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) updateTitle(0)
+})
+
+// Socket notification listeners
+if (typeof socket !== "undefined") {
+  socket.on("SERVER_MESSAGE_NOTIFICATION", (data) => {
+    const currentRoom = window.location.pathname.match(/^\/chat\/(.+)$/)
+    if (currentRoom && currentRoom[1] === data.roomChatId) return
+    showToast({
+      title: data.fromName,
+      message: data.content,
+      avatar: data.avatar,
+      link: `/chat/${data.roomChatId}`
+    })
+  })
+
+  socket.on("SERVER_FRIEND_REQUEST_NOTIFICATION", (data) => {
+    const msg = data.type === "accepted" ? "Đã chấp nhận lời mời kết bạn" : "Đã gửi lời mời kết bạn"
+    showToast({
+      title: data.fromName,
+      message: msg,
+      avatar: data.avatar
+    })
+  })
+}
 // Alert auto-hide
 const showAlert = document.querySelector("[show-alert]")
 if(showAlert){

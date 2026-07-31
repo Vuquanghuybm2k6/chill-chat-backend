@@ -1,7 +1,9 @@
 const Chat = require("../../models/chat.model")
+const RoomChat = require("../../models/room-chat.model")
 module.exports = async (req,res) =>{
   const userId = res.locals.user.id
   const fullName = res.locals.user.fullName
+  const userAvatar = res.locals.user.avatar || ""
   const roomChatId = req.params.roomChatId
   _io.once('connection', (socket)=>{
     socket.join(roomChatId)
@@ -80,14 +82,32 @@ module.exports = async (req,res) =>{
         room_chat_id: roomChatId
       })
       await chat.save()
-      _io.to(roomChatId).emit("SERVER_RETURN_MESSAGE",{
+      const messageData = {
         messageId: chat.id,
         userId: userId,
         fullName: fullName,
         content: content,
         images: images,
         room_chat_id: roomChatId
-      })
+      }
+      _io.to(roomChatId).emit("SERVER_RETURN_MESSAGE", messageData)
+
+      const room = await RoomChat.findOne({ _id: roomChatId })
+      const roomTitle = room ? room.title : ""
+      for (const u of (room?.users || [])) {
+        if (u.user_id !== userId && _userSockets[u.user_id]) {
+          for (const sid of _userSockets[u.user_id]) {
+            _io.to(sid).emit("SERVER_MESSAGE_NOTIFICATION", {
+              roomChatId,
+              roomTitle,
+              fromUserId: userId,
+              fromName: fullName,
+              content: content || (images.length > 0 ? "[Hình ảnh]" : ""),
+              avatar: userAvatar
+            })
+          }
+        }
+      }
     })
   })
 }

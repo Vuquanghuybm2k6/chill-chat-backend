@@ -43,11 +43,23 @@ module.exports = async (req,res) =>{
       // Lấy thông tin của A và trả về cho B
       const infoUserA = await User.findOne({
         _id: idA
-      }).select("id, fullName avatar")
+      }).select("id fullName avatar")
       socket.broadcast.emit("SERVER_RETURN_INFO_ACCEPT_FRIEND", {
         idB: idB,
         infoUserA: infoUserA
       })
+
+      // Gửi notification đến user B
+      if (_userSockets[idB]) {
+        for (const sid of _userSockets[idB]) {
+          _io.to(sid).emit("SERVER_FRIEND_REQUEST_NOTIFICATION", {
+            type: "request",
+            fromUserId: idA,
+            fromName: infoUserA?.fullName || "",
+            avatar: infoUserA?.avatar || ""
+          })
+        }
+      }
 
     })
      
@@ -190,6 +202,18 @@ module.exports = async (req,res) =>{
         })
       }
 
+      // Gửi notification đến user B khi A chấp nhận lời mời
+      const infoUserA = await User.findOne({ _id: idA }).select("id fullName avatar")
+      if (_userSockets[idB]) {
+        for (const sid of _userSockets[idB]) {
+          _io.to(sid).emit("SERVER_FRIEND_REQUEST_NOTIFICATION", {
+            type: "accepted",
+            fromUserId: idA,
+            fromName: infoUserA?.fullName || "",
+            avatar: infoUserA?.avatar || ""
+          })
+        }
+      }
     })
     // A hủy kết bạn với B 
     socket.on("CLIENT_UNFRIEND", async(idB)=>{
