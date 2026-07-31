@@ -242,6 +242,9 @@ socket.on("SERVER_RETURN_DELETE_MESSAGE", (data)=>{
 })
 
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
+  if (window.moveConversationToTop) {
+    window.moveConversationToTop({ roomChatId: data.room_chat_id, fullName: data.fullName })
+  }
   const myId = document.querySelector("[my-id]")
   if(!myId) return
   const userId = myId.getAttribute("my-id")

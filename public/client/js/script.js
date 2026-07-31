@@ -60,11 +60,61 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateTitle(0)
 })
 
+// Đưa đoạn hội thoại lên đầu danh sách tin nhắn (realtime, không cần load lại trang)
+function moveConversationToTop(data) {
+  const panel = document.getElementById("panel-messages")
+  if (!panel) return
+
+  const roomChatId = data.roomChatId || data.room_chat_id
+  if (!roomChatId) return
+
+  const isGroup = data.isGroup || (data.roomTitle && data.roomTitle.trim().length > 0)
+
+  let item = panel.querySelector(`.conversation-item[data-room="${roomChatId}"]`)
+  if (!item) {
+    const fullName = isGroup
+      ? (data.roomTitle || data.fullName || data.fromName || "Chat")
+      : (data.fullName || data.fromName || "Chat")
+    const avatar = isGroup
+      ? "https://cdn-icons-png.flaticon.com/512/2353/2353549.png"
+      : (data.avatar || "https://cdn-icons-png.flaticon.com/512/1077/1077114.png")
+    item = document.createElement("a")
+    item.className = "conversation-item"
+    item.href = `/chat/${roomChatId}`
+    item.setAttribute("data-room", roomChatId)
+    item.innerHTML = `
+      <div class="conv-avatar">
+        <img src="${avatar}" alt="${fullName}">
+      </div>
+      <div class="conv-info">
+        <div class="conv-name">${fullName}</div>
+        ${isGroup ? `<div class="conv-preview">Nhóm chat</div>` : ""}
+      </div>
+    `
+  }
+
+  item.remove()
+  const firstItem = panel.querySelector(".conversation-item")
+  if (firstItem) {
+    panel.insertBefore(item, firstItem)
+  } else {
+    panel.appendChild(item)
+  }
+
+  const count = panel.querySelectorAll(".conversation-item").length
+  const header = panel.querySelector(".section-header span")
+  if (header) header.textContent = `Tin nhắn (${count})`
+  const empty = panel.querySelector(".sidebar-empty")
+  if (empty && count > 0) empty.style.display = "none"
+}
+window.moveConversationToTop = moveConversationToTop
+
 // Socket notification listeners
 if (typeof socket !== "undefined") {
   socket.on("SERVER_MESSAGE_NOTIFICATION", (data) => {
     const currentRoom = window.location.pathname.match(/^\/chat\/(.+)$/)
     if (currentRoom && currentRoom[1] === data.roomChatId) return
+    moveConversationToTop(data)
     showToast({
       title: data.fromName,
       message: data.content,

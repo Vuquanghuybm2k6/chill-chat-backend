@@ -14,6 +14,9 @@ block main
             .user-name #{userItem.fullName}
             .user-meta Người lạ
           .user-actions
+            a.btn-action.btn-success-action(href=`/chat/open/${userItem.id}`)
+              i.fa-solid.fa-comment
+              span Nhắn tin
             button.btn-action.btn-primary-action(btn-add-friend=userItem.id)
               i.fa-solid.fa-user-plus
               span Kết bạn

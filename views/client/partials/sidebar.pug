@@ -17,30 +17,27 @@
       span Danh bạ
   .sidebar-body
     .sidebar-panel.active#panel-messages
-      if(sidebarFriends && sidebarFriends.length > 0)
+      if(sidebarConversations && sidebarConversations.length > 0)
         .section-header
-          span Bạn bè (#{sidebarFriends.length})
-        each friend in sidebarFriends
-          a.conversation-item(href=`/chat/${friend.roomChatId}` data-room=friend.roomChatId)
+          span Tin nhắn (#{sidebarConversations.length})
+        each conv in sidebarConversations
+          a.conversation-item(href=`/chat/${conv.roomChatId}` data-room=conv.roomChatId)
             .conv-avatar
-              img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
+              if(conv.type == "group")
+                img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=conv.fullName)
+              else
+                img(src=(conv.avatar ? conv.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=conv.fullName)
             .conv-info
-              .conv-name #{friend.fullName}
-              if(friend.statusOnline == "online")
+              .conv-name #{conv.fullName}
+              if(conv.type == "group")
+                .conv-preview Nhóm chat
+              else if(conv.isFriend && conv.statusOnline == "online")
                 .conv-online-text Online
-      if(sidebarRooms && sidebarRooms.length > 0)
-        .section-header
-          span Nhóm (#{sidebarRooms.length})
-        each room in sidebarRooms
-          a.conversation-item(href=`/chat/${room.id}` data-room=room.id)
-            .conv-avatar
-              img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=room.title)
-            .conv-info
-              .conv-name #{room.title}
-              .conv-preview Nhóm chat
-      if(!sidebarFriends || sidebarFriends.length === 0)
+              else if(!conv.isFriend)
+                .conv-preview Không còn là bạn bè
+      if(!sidebarConversations || sidebarConversations.length === 0)
         .sidebar-empty
-          p Chưa có bạn bè
+          p Chưa có tin nhắn
     .sidebar-panel#panel-contacts
       a.contact-item(href="/users/friends")
         .contact-icon

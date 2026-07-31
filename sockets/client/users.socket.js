@@ -1,5 +1,5 @@
 const User = require("../../models/user.model")
-const RoomChat = require("../../models/room-chat.model")
+const { findOrCreateFriendRoom } = require("../../helpers/client/rooms")
 module.exports = async (req,res) =>{
   _io.once('connection',  (socket)=>{
     const idA = res.locals.user.id
@@ -154,20 +154,7 @@ module.exports = async (req,res) =>{
       })
       let roomChat
       if(existUserAInB && existUserBInA){
-        roomChat = new RoomChat({
-          typeRoom: "friend",
-          users: [
-            {
-              user_id: idA,
-              role: "superAdmin"
-            },
-            {
-              user_id: idB,
-              role: "superAdmin"
-            }
-          ]
-        })
-        await roomChat.save()
+        roomChat = await findOrCreateFriendRoom(idA, idB)
       }
       if(existUserAInB){
         await User.updateOne({

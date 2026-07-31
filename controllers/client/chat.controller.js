@@ -2,6 +2,8 @@ const chatSocket = require("../../sockets/client/chat.socket")
 const Chat = require("../../models/chat.model")
 const User = require("../../models/user.model")
 const RoomChat = require("../../models/room-chat.model")
+const { getConversations } = require("../../helpers/client/conversations")
+const { findOrCreateFriendRoom } = require("../../helpers/client/rooms")
 const cloudinary = require("cloudinary").v2
 const streamifier = require("streamifier")
 
@@ -31,6 +33,25 @@ module.exports.uploadImages = async (req, res) => {
   }
 }
 
+// [GET]: /chat/open/:userId
+module.exports.openChatWith = async (req, res) => {
+  const userId = res.locals.user.id
+  const otherUserId = req.params.userId
+  if (userId == otherUserId) {
+    return res.redirect("/")
+  }
+  const otherUser = await User.findOne({
+    _id: otherUserId,
+    deleted: false,
+    status: "active"
+  })
+  if (!otherUser) {
+    return res.redirect("/")
+  }
+  const room = await findOrCreateFriendRoom(userId, otherUserId)
+  res.redirect(`/chat/${room.id}`)
+}
+
 // [GET]: /chat/:roomChatId
 module.exports.index = async (req, res) => {
   const roomChatId = req.params.roomChatId
@@ -39,26 +60,8 @@ module.exports.index = async (req, res) => {
   chatSocket(req,res)
   // End Socket io
 
-  // Lấy danh sách bạn bè để hiển thị sidebar
-  const myUser = await User.findOne({_id: userId})
-  const friendListId = myUser.friendList.map(item => item.user_id)
-  const friendUsers = await User.find({
-    _id: { $in: friendListId },
-    deleted: false,
-    status: "active"
-  }).select("id fullName avatar statusOnline")
-  const friendList = myUser.friendList
-  friendUsers.forEach(user => {
-    const infoUser = friendList.find(item => item.user_id == user.id)
-    user.roomChatId = infoUser.room_chat_id
-  })
-
-  // Lấy danh sách phòng group
-  const listRoomChat = await RoomChat.find({
-    "users.user_id": userId,
-    typeRoom: "group",
-    deleted: false
-  })
+  // Lấy danh sách cuộc trò chuyện để hiển thị sidebar
+  const { conversations } = await getConversations(userId)
 
   // Lấy messages của room hiện tại
   let chats = await Chat.find({ room_chat_id: roomChatId })
@@ -86,8 +89,7 @@ module.exports.index = async (req, res) => {
   res.render("client/pages/chat/index", {
     pageTitle: roomTitle,
     chats: chats,
-    friendUsers: friendUsers,
-    listRoomChat: listRoomChat,
+    conversations: conversations,
     roomChatId: roomChatId,
     roomTitle: roomTitle,
     roomAvatar: roomAvatar
