@@ -29,12 +29,16 @@
                 img(src=(conv.avatar ? conv.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=conv.fullName)
             .conv-info
               .conv-name #{conv.fullName}
-              if(conv.type == "group")
+              if(conv.lastMessage)
+                .conv-preview #{conv.lastMessage}
+              else if(conv.type == "group")
                 .conv-preview Nhóm chat
-              else if(conv.isFriend && conv.statusOnline == "online")
-                .conv-online-text Online
-              else if(!conv.isFriend)
+              else if(conv.isFriend)
+                .conv-preview Bắt đầu cuộc trò chuyện
+              else
                 .conv-preview Không phải bạn bè
+              if(conv.isFriend && conv.statusOnline == "online")
+                .conv-online-text Online
       if(!sidebarConversations || sidebarConversations.length === 0)
         .sidebar-empty
           p Chưa có tin nhắn

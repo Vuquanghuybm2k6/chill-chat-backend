@@ -95,6 +95,7 @@ module.exports.index = async (req, res) => {
     roomChatId: roomChatId,
     roomTitle: roomTitle,
     roomAvatar: roomAvatar,
+    roomType: currentRoom.typeRoom,
     otherUserId: otherUserId,
     otherUserStatus: otherUserStatus
   })

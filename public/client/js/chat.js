@@ -242,12 +242,24 @@ socket.on("SERVER_RETURN_DELETE_MESSAGE", (data)=>{
 })
 
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
-  if (window.moveConversationToTop) {
-    window.moveConversationToTop({ roomChatId: data.room_chat_id, fullName: data.fullName })
-  }
   const myId = document.querySelector("[my-id]")
   if(!myId) return
   const userId = myId.getAttribute("my-id")
+  if (window.moveConversationToTop) {
+    const chatMessagesEl = document.querySelector(".chat-messages")
+    const isGroup = chatMessagesEl && chatMessagesEl.getAttribute("room-type") === "group"
+    let preview = data.content || ""
+    if (!preview && data.images && data.images.length > 0) preview = "[Hình ảnh]"
+    if (isGroup && preview && data.userId != userId && data.fullName) {
+      preview = `${data.fullName}: ${preview}`
+    }
+    window.moveConversationToTop({
+      roomChatId: data.room_chat_id,
+      fullName: data.fullName,
+      isGroup,
+      preview
+    })
+  }
   const body = document.querySelector(".chat-messages")
   const messageWrapper = document.createElement("div")
   let senderHtml = ""

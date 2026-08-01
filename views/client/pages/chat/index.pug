@@ -8,7 +8,7 @@ block main
     .chat-header-info
       h3 #{roomTitle}
       p.chat-header-status #{otherUserStatus == "online" ? "Đang hoạt động" : (otherUserStatus ? "Đang ngoại tuyến" : "Đang hoạt động")}
-  .chat-messages(room-chat-id=roomChatId my-id=user.id)
+  .chat-messages(room-chat-id=roomChatId my-id=user.id room-type=roomType)
     .message-date-divider
       span Hôm nay
     each chat in chats

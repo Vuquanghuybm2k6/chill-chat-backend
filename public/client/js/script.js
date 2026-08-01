@@ -70,6 +70,16 @@ function moveConversationToTop(data) {
 
   const isGroup = data.isGroup || (data.roomTitle && data.roomTitle.trim().length > 0)
 
+  let preview = data.preview || ""
+  if (!preview) {
+    if (data.content) preview = data.content
+    else if (data.images && data.images.length > 0) preview = "[Hình ảnh]"
+    else if (data.recalled) preview = "Đã thu hồi tin nhắn"
+    if (isGroup && preview && (data.fromName || data.fullName)) {
+      preview = `${data.fromName || data.fullName}: ${preview}`
+    }
+  }
+
   let item = panel.querySelector(`.conversation-item[data-room="${roomChatId}"]`)
   if (!item) {
     const fullName = isGroup
@@ -82,15 +92,21 @@ function moveConversationToTop(data) {
     item.className = "conversation-item"
     item.href = `/chat/${roomChatId}`
     item.setAttribute("data-room", roomChatId)
+    if (data.userId) item.setAttribute("data-user-id", data.userId)
+    const isFriend = data.isFriend != null ? data.isFriend : !isGroup
+    item.setAttribute("data-friend", isFriend ? "true" : "false")
     item.innerHTML = `
       <div class="conv-avatar">
         <img src="${avatar}" alt="${fullName}">
       </div>
       <div class="conv-info">
         <div class="conv-name">${fullName}</div>
-        ${isGroup ? `<div class="conv-preview">Nhóm chat</div>` : ""}
+        <div class="conv-preview">${preview || "..."}</div>
       </div>
     `
+  } else {
+    const previewEl = item.querySelector(".conv-preview")
+    if (previewEl && preview) previewEl.textContent = preview
   }
 
   item.remove()
