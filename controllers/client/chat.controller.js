@@ -52,7 +52,7 @@ module.exports.openChatWith = async (req, res) => {
   res.redirect(`/chat/${room.id}`)
 }
 
-// [GET]: /chat/:roomChatId
+// [POST]: /chat/:roomChatId
 module.exports.index = async (req, res) => {
   const roomChatId = req.params.roomChatId
   const userId = res.locals.user.id
@@ -73,6 +73,8 @@ module.exports.index = async (req, res) => {
 
   // Lấy thông tin room hiện tại
   const currentRoom = await RoomChat.findOne({_id: roomChatId})
+  let roomTitle = ""
+  let roomAvatar = ""
   let otherUserId = ""
   let otherUserStatus = ""
   if (currentRoom.typeRoom === "friend") {
@@ -86,6 +88,23 @@ module.exports.index = async (req, res) => {
     }
   } else {
     roomTitle = currentRoom.title
+    roomAvatar = currentRoom.avatar || "https://cdn-icons-png.flaticon.com/512/2353/2353549.png"
+  }
+
+  // Lấy danh sách thành viên nhóm để hiển thị trong modal thông tin
+  let groupMembers = []
+  if (currentRoom.typeRoom === "group") {
+    const memberIds = currentRoom.users.map(u => u.user_id)
+    const memberUsers = await User.find({ _id: { $in: memberIds } }).select("id fullName avatar statusOnline")
+    const memberMap = {}
+    memberUsers.forEach(u => { memberMap[u.id] = u })
+    groupMembers = currentRoom.users.map(u => ({
+      user_id: u.user_id,
+      role: u.role,
+      fullName: memberMap[u.user_id] ? memberMap[u.user_id].fullName : "Thành viên đã rời",
+      avatar: memberMap[u.user_id] ? memberMap[u.user_id].avatar : "",
+      statusOnline: memberMap[u.user_id] ? memberMap[u.user_id].statusOnline : "offline"
+    }))
   }
 
   res.render("client/pages/chat/index", {
@@ -97,6 +116,7 @@ module.exports.index = async (req, res) => {
     roomAvatar: roomAvatar,
     roomType: currentRoom.typeRoom,
     otherUserId: otherUserId,
-    otherUserStatus: otherUserStatus
+    otherUserStatus: otherUserStatus,
+    groupMembers: groupMembers
   })
 }

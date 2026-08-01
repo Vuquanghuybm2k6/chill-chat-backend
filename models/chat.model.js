@@ -14,7 +14,11 @@ const chatSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  editedAt: Date
+  editedAt: Date,
+  isSystem: {
+    type: Boolean,
+    default: false
+  }
 },{
   timestamps: true
 });

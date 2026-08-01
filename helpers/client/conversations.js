@@ -57,7 +57,8 @@ module.exports.getConversations = async (userId) => {
         preview: preview,
         userId: m.user_id,
         senderName: senderMap[m.user_id] || "",
-        lastMessageAt: m.createdAt
+        lastMessageAt: m.createdAt,
+        isSystem: m.isSystem
       }
     })
   }
@@ -65,6 +66,7 @@ module.exports.getConversations = async (userId) => {
   // Nội dung preview hiển thị trong sidebar: nhóm chat thì thêm tên người gửi
   const buildLastMessage = (room, last) => {
     if (!last || !last.preview) return ""
+    if (last.isSystem) return last.preview
     if (room.typeRoom === "group" && last.userId != userId && last.senderName) {
       return `${last.senderName}: ${last.preview}`
     }
@@ -118,7 +120,7 @@ module.exports.getConversations = async (userId) => {
       roomChatId: room.id,
       userId: "",
       fullName: room.title,
-      avatar: "",
+      avatar: room.avatar || "",
       statusOnline: "",
       isFriend: false,
       type: "group",

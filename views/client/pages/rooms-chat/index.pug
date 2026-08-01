@@ -11,7 +11,7 @@ block main
     each room in listRoomChat
       .room-card
         .room-avatar
-          img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=room.title)
+          img(src=(room.avatar ? room.avatar : "https://cdn-icons-png.flaticon.com/512/2353/2353549.png"), alt=room.title)
         .room-info
           .room-name #{room.title}
           .room-meta Nhóm chat

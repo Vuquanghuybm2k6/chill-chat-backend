@@ -8,11 +8,16 @@ block main
     .chat-header-info
       h3 #{roomTitle}
       p.chat-header-status #{otherUserStatus == "online" ? "Đang hoạt động" : (otherUserStatus ? "Đang ngoại tuyến" : "Đang hoạt động")}
+    if(roomType == "group")
+      button.btn-group-info(type="button" aria-label="Thông tin nhóm")
+        i.fa-solid.fa-circle-info
   .chat-messages(room-chat-id=roomChatId my-id=user.id room-type=roomType)
     .message-date-divider
       span Hôm nay
     each chat in chats
-      if chat.recalled
+      if chat.isSystem
+        .system-message #{chat.content}
+      else if chat.recalled
         div(class=(chat.infoUser.id == user.id ? "message-wrapper outgoing" : "message-wrapper incoming"))
           .message-content
             .message-recalled
@@ -59,3 +64,38 @@ block main
       button.btn-send(type="submit")
         i.fa-solid.fa-paper-plane
     input(type="file" name="images" accept="image/*" multiple hidden)
+  if(roomType == "group")
+    .group-info-modal
+      .group-info-backdrop
+      .group-info-panel
+        .group-info-header
+          form.group-avatar-form(action=`/rooms-chat/avatar/${roomChatId}` method="POST" enctype="multipart/form-data")
+            .group-info-avatar.group-avatar-edit
+              img(src=roomAvatar, alt=roomTitle)
+              .group-avatar-overlay
+                i.fa-solid.fa-camera
+              input(type="file" name="avatar" accept="image/*" hidden)
+          .group-info-title
+            h3 #{roomTitle}
+            span #{groupMembers.length} thành viên
+          button.group-info-close(type="button" aria-label="Đóng")
+            i.fa-solid.fa-xmark
+        .group-info-members
+          each member in groupMembers
+            .group-member-item
+              .group-member-avatar
+                img(src=(member.avatar ? member.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=member.fullName)
+              .group-member-info
+                .group-member-name
+                  span #{member.fullName}
+                  if(member.user_id == user.id)
+                    em (Bạn)
+                if(member.role == "superAdmin")
+                  .group-member-role
+                    i.fa-solid.fa-crown
+                    span Quản trị viên
+        .group-info-footer
+          form(action=`/rooms-chat/leave/${roomChatId}` method="POST")
+            button.btn-leave-group(type="submit")
+              i.fa-solid.fa-right-from-bracket
+              span Rời nhóm

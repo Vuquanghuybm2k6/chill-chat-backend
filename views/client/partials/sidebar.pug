@@ -17,16 +17,16 @@
       span Danh bạ
   .sidebar-body
     .sidebar-panel.active#panel-messages
+      a.sidebar-create-group(href="/rooms-chat/create")
+        i.fa-solid.fa-user-plus
+        span Tạo nhóm
       if(sidebarConversations && sidebarConversations.length > 0)
         .section-header
           span Tin nhắn (#{sidebarConversations.length})
         each conv in sidebarConversations
           a.conversation-item(href=`/chat/${conv.roomChatId}` data-room=conv.roomChatId data-user-id=conv.userId data-friend=(conv.isFriend ? "true" : "false"))
             .conv-avatar
-              if(conv.type == "group")
-                img(src="https://cdn-icons-png.flaticon.com/512/2353/2353549.png", alt=conv.fullName)
-              else
-                img(src=(conv.avatar ? conv.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=conv.fullName)
+              img(src=(conv.avatar ? conv.avatar : (conv.type == "group" ? "https://cdn-icons-png.flaticon.com/512/2353/2353549.png" : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png")), alt=conv.fullName)
             .conv-info
               .conv-name #{conv.fullName}
               if(conv.lastMessage)
@@ -69,3 +69,9 @@
           .contact-name Đã gửi
           span.contact-badge(badge-users-request=user.id style=(user.requestFriends && user.requestFriends.length > 0 ? "" : "display: none;")) #{user.requestFriends.length || 0}
           .contact-desc Lời mời đã gửi
+      a.contact-item(href="/rooms-chat")
+        .contact-icon
+          i.fa-solid.fa-people-group
+        .contact-info
+          .contact-name Nhóm chat
+          .contact-desc Danh sách và tạo nhóm

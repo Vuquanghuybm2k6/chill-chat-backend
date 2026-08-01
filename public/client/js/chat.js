@@ -244,6 +244,23 @@ socket.on("SERVER_RETURN_DELETE_MESSAGE", (data)=>{
 socket.on("SERVER_RETURN_MESSAGE", (data)=>{
   const myId = document.querySelector("[my-id]")
   if(!myId) return
+
+  if(data.isSystem){
+    const body = document.querySelector(".chat-messages")
+    if(!body) return
+    const systemEl = document.createElement("div")
+    systemEl.className = "system-message"
+    systemEl.textContent = data.content
+    const typingIndicator = body.querySelector(".chat-typing")
+    if(typingIndicator){
+      body.insertBefore(systemEl, typingIndicator)
+    } else {
+      body.appendChild(systemEl)
+    }
+    body.scrollTop = body.scrollHeight
+    return
+  }
+
   const userId = myId.getAttribute("my-id")
   if (window.moveConversationToTop) {
     const chatMessagesEl = document.querySelector(".chat-messages")
@@ -336,6 +353,47 @@ socket.on("SERVER_RETURN_STOP_TYPING", (data)=>{
   if(typingIndicator){
     typingIndicator.style.display = "none"
   }
+})
+
+// Group info modal
+const btnGroupInfo = document.querySelector(".btn-group-info")
+const groupInfoModal = document.querySelector(".group-info-modal")
+if(btnGroupInfo && groupInfoModal){
+  btnGroupInfo.addEventListener("click", ()=>{
+    groupInfoModal.classList.add("show")
+  })
+  const closeModal = () => groupInfoModal.classList.remove("show")
+  const closeBtn = groupInfoModal.querySelector(".group-info-close")
+  if(closeBtn) closeBtn.addEventListener("click", closeModal)
+  const backdrop = groupInfoModal.querySelector(".group-info-backdrop")
+  if(backdrop) backdrop.addEventListener("click", closeModal)
+}
+
+// Change group avatar (click overlay -> pick file -> auto submit)
+const avatarForm = document.querySelector(".group-avatar-form")
+if(avatarForm){
+  const avatarInput = avatarForm.querySelector("input[type='file']")
+  const overlay = avatarForm.querySelector(".group-avatar-overlay")
+  if(avatarInput && overlay){
+    overlay.addEventListener("click", ()=>{
+      avatarInput.click()
+    })
+    avatarInput.addEventListener("change", ()=>{
+      if(avatarInput.files.length > 0){
+        avatarForm.submit()
+      }
+    })
+  }
+}
+
+// Real-time update group avatar
+socket.on("SERVER_RETURN_ROOM_AVATAR", (data)=>{
+  const headerImg = document.querySelector(".chat-header .chat-header-avatar img")
+  if(headerImg) headerImg.src = data.avatar
+  const modalImg = document.querySelector(".group-info-avatar img")
+  if(modalImg) modalImg.src = data.avatar
+  const convImg = document.querySelector(`.conversation-item[data-room="${data.roomChatId}"] .conv-avatar img`)
+  if(convImg) convImg.src = data.avatar
 })
 
 // Auto scroll to bottom

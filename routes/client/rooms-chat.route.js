@@ -1,7 +1,12 @@
 const express = require("express")
 const router = express.Router()
 const controller= require("../../controllers/client/rooms-chat.controller")
+const uploadCloud = require("../../middlewares/client/uploadCloud.middleware")
+const multer = require("multer")
+const upload = multer()
 router.get("/", controller.index)
 router.get("/create", controller.create)
 router.post("/create", controller.createPost)
+router.post("/avatar/:roomChatId", upload.single("avatar"), uploadCloud.upload, controller.updateAvatar)
+router.post("/leave/:roomChatId", controller.leave)
 module.exports =router
