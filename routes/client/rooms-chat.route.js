@@ -8,5 +8,8 @@ router.get("/", controller.index)
 router.get("/create", controller.create)
 router.post("/create", controller.createPost)
 router.post("/avatar/:roomChatId", upload.single("avatar"), uploadCloud.upload, controller.updateAvatar)
+router.post("/add-members/:roomChatId", controller.addMembers)
+router.post("/remove-member/:roomChatId", controller.removeMember)
+router.post("/promote-admin/:roomChatId", controller.promoteAdmin)
 router.post("/leave/:roomChatId", controller.leave)
 module.exports =router

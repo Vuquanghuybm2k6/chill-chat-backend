@@ -362,11 +362,35 @@ if(btnGroupInfo && groupInfoModal){
   btnGroupInfo.addEventListener("click", ()=>{
     groupInfoModal.classList.add("show")
   })
-  const closeModal = () => groupInfoModal.classList.remove("show")
+  const closeModal = () => {
+    groupInfoModal.classList.remove("show")
+    const membersView = document.querySelector("#groupMembersView")
+    const addMemberView = document.querySelector("#groupAddMemberView")
+    if(membersView) membersView.style.display = ""
+    if(addMemberView) addMemberView.classList.remove("show")
+  }
   const closeBtn = groupInfoModal.querySelector(".group-info-close")
   if(closeBtn) closeBtn.addEventListener("click", closeModal)
   const backdrop = groupInfoModal.querySelector(".group-info-backdrop")
   if(backdrop) backdrop.addEventListener("click", closeModal)
+}
+
+// Toggle between member list and add-member view
+const btnAddMember = document.querySelector(".btn-add-member")
+const groupMembersView = document.querySelector("#groupMembersView")
+const groupAddMemberView = document.querySelector("#groupAddMemberView")
+if(btnAddMember && groupMembersView && groupAddMemberView){
+  btnAddMember.addEventListener("click", ()=>{
+    groupMembersView.style.display = "none"
+    groupAddMemberView.classList.add("show")
+  })
+  const backBtn = groupAddMemberView.querySelector(".group-add-member-back")
+  if(backBtn){
+    backBtn.addEventListener("click", ()=>{
+      groupAddMemberView.classList.remove("show")
+      groupMembersView.style.display = ""
+    })
+  }
 }
 
 // Change group avatar (click overlay -> pick file -> auto submit)
@@ -394,6 +418,26 @@ socket.on("SERVER_RETURN_ROOM_AVATAR", (data)=>{
   if(modalImg) modalImg.src = data.avatar
   const convImg = document.querySelector(`.conversation-item[data-room="${data.roomChatId}"] .conv-avatar img`)
   if(convImg) convImg.src = data.avatar
+})
+
+// Confirm before removing a member from group
+document.querySelectorAll(".remove-member-form").forEach(form => {
+  form.addEventListener("submit", (e) => {
+    if (!confirm("Bạn có chắc chắn muốn xóa thành viên này khỏi nhóm?")) {
+      e.preventDefault()
+    }
+  })
+})
+
+// Notify + redirect when user is removed from group
+socket.on("SERVER_GROUP_REMOVED", (data) => {
+  showToast({
+    title: "Bạn đã bị xóa khỏi nhóm",
+    message: data.removedBy ? `${data.removedBy} đã xóa bạn khỏi nhóm "${data.roomTitle}"` : `Bạn đã bị xóa khỏi nhóm "${data.roomTitle}"`
+  })
+  setTimeout(() => {
+    window.location.href = "/"
+  }, 1500)
 })
 
 // Auto scroll to bottom

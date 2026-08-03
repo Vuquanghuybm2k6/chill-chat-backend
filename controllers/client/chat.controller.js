@@ -93,7 +93,10 @@ module.exports.index = async (req, res) => {
 
   // Lấy danh sách thành viên nhóm để hiển thị trong modal thông tin
   let groupMembers = []
+  let friendCandidates = []
+  let currentUserRole = ""
   if (currentRoom.typeRoom === "group") {
+    currentUserRole = currentRoom.users.find(u => u.user_id == userId)?.role || ""
     const memberIds = currentRoom.users.map(u => u.user_id)
     const memberUsers = await User.find({ _id: { $in: memberIds } }).select("id fullName avatar statusOnline")
     const memberMap = {}
@@ -105,6 +108,23 @@ module.exports.index = async (req, res) => {
       avatar: memberMap[u.user_id] ? memberMap[u.user_id].avatar : "",
       statusOnline: memberMap[u.user_id] ? memberMap[u.user_id].statusOnline : "offline"
     }))
+
+    // Bạn bè chưa có trong nhóm để làm ứng viên thêm thành viên
+    const memberIdSet = new Set(memberIds)
+    const friendList = res.locals.user.friendList || []
+    const candidateIds = friendList.map(f => f.user_id).filter(id => !memberIdSet.has(id))
+    if (candidateIds.length > 0) {
+      const candidateUsers = await User.find({
+        _id: { $in: candidateIds },
+        deleted: false,
+        status: "active"
+      }).select("id fullName avatar")
+      friendCandidates = candidateUsers.map(u => ({
+        user_id: u.id,
+        fullName: u.fullName,
+        avatar: u.avatar
+      }))
+    }
   }
 
   res.render("client/pages/chat/index", {
@@ -117,6 +137,8 @@ module.exports.index = async (req, res) => {
     roomType: currentRoom.typeRoom,
     otherUserId: otherUserId,
     otherUserStatus: otherUserStatus,
-    groupMembers: groupMembers
+    groupMembers: groupMembers,
+    friendCandidates: friendCandidates,
+    currentUserRole: currentUserRole
   })
 }

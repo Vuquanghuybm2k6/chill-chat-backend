@@ -149,6 +149,36 @@ if (typeof socket !== "undefined") {
     })
   })
 
+  socket.on("SERVER_GROUP_ADD_MEMBER_NOTIFICATION", (data) => {
+    moveConversationToTop(data)
+    showToast({
+      title: data.fromName,
+      message: data.content,
+      avatar: data.avatar,
+      link: `/chat/${data.roomChatId}`
+    })
+  })
+
+  socket.on("SERVER_GROUP_REMOVE_MEMBER_NOTIFICATION", (data) => {
+    moveConversationToTop(data)
+    showToast({
+      title: data.fromName,
+      message: data.content,
+      avatar: data.avatar,
+      link: `/chat/${data.roomChatId}`
+    })
+  })
+
+  socket.on("SERVER_GROUP_PROMOTE_ADMIN_NOTIFICATION", (data) => {
+    moveConversationToTop(data)
+    showToast({
+      title: data.fromName,
+      message: data.content,
+      avatar: data.avatar,
+      link: `/chat/${data.roomChatId}`
+    })
+  })
+
   socket.on("SERVER_FRIEND_REQUEST_NOTIFICATION", (data) => {
     const msg = data.type === "accepted" ? "Đã chấp nhận lời mời kết bạn" : "Đã gửi lời mời kết bạn"
     showToast({

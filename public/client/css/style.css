@@ -2581,3 +2581,203 @@ body {
 .btn-leave-group:hover {
   background: #FCDADA;
 }
+
+.group-info-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.btn-add-member {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: #E8F0FE;
+  color: #0068FF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+
+.btn-add-member:hover {
+  background: #D6E4FF;
+}
+
+.group-add-member {
+  flex: 1;
+  min-height: 0;
+  display: none;
+  flex-direction: column;
+}
+
+.group-add-member.show {
+  display: flex;
+}
+
+.group-add-member-header {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #E8E8E8;
+}
+
+.group-add-member-back {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #F0F2F5;
+  color: #666;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.group-add-member-back:hover {
+  background: #E4E6EB;
+  color: #1A1A1A;
+}
+
+.group-add-member-header h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.group-add-member-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.group-friend-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.group-friend-item:hover {
+  background: #F5F6F7;
+}
+
+.group-friend-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.group-friend-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.group-friend-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  color: #1A1A1A;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.group-friend-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0068FF;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.group-add-member-empty {
+  padding: 30px 20px;
+  text-align: center;
+  color: #aaa;
+  font-size: 14px;
+}
+
+.group-add-member-actions {
+  padding: 12px 18px;
+  border-top: 1px solid #E8E8E8;
+}
+
+.btn-add-member-submit {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  background: #0068FF;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s;
+}
+
+.btn-add-member-submit:hover {
+  background: #0056D6;
+}
+
+.group-member-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.group-member-actions form {
+  margin: 0;
+}
+
+.group-member-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-promote-admin {
+  background: #E8F0FE;
+  color: #0068FF;
+}
+
+.btn-promote-admin:hover {
+  background: #D6E4FF;
+}
+
+.btn-remove-member {
+  background: #FEE;
+  color: #E0245E;
+}
+
+.btn-remove-member:hover {
+  background: #FCDADA;
+}

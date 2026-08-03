@@ -80,22 +80,58 @@ block main
             span #{groupMembers.length} thành viên
           button.group-info-close(type="button" aria-label="Đóng")
             i.fa-solid.fa-xmark
-        .group-info-members
-          each member in groupMembers
-            .group-member-item
-              .group-member-avatar
-                img(src=(member.avatar ? member.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=member.fullName)
-              .group-member-info
-                .group-member-name
-                  span #{member.fullName}
-                  if(member.user_id == user.id)
-                    em (Bạn)
-                if(member.role == "superAdmin")
-                  .group-member-role
-                    i.fa-solid.fa-crown
-                    span Quản trị viên
-        .group-info-footer
-          form(action=`/rooms-chat/leave/${roomChatId}` method="POST")
-            button.btn-leave-group(type="submit")
-              i.fa-solid.fa-right-from-bracket
-              span Rời nhóm
+        .group-info-view#groupMembersView
+          .group-info-members
+            each member in groupMembers
+              .group-member-item
+                .group-member-avatar
+                  img(src=(member.avatar ? member.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=member.fullName)
+                .group-member-info
+                  .group-member-name
+                    span #{member.fullName}
+                    if(member.user_id == user.id)
+                      em (Bạn)
+                  if(member.role == "superAdmin")
+                    .group-member-role
+                      i.fa-solid.fa-crown
+                      span Quản trị viên
+                  if(currentUserRole == "superAdmin" && member.role != "superAdmin")
+                    .group-member-actions
+                      form(action=`/rooms-chat/promote-admin/${roomChatId}` method="POST")
+                        input(type="hidden" name="userId" value=member.user_id)
+                        button.btn-promote-admin(type="submit" title="Bổ nhiệm làm quản trị viên")
+                          i.fa-solid.fa-user-shield
+                          span Bổ nhiệm
+                      form.remove-member-form(action=`/rooms-chat/remove-member/${roomChatId}` method="POST")
+                        input(type="hidden" name="userId" value=member.user_id)
+                        button.btn-remove-member(type="submit" title="Xóa khỏi nhóm")
+                          i.fa-solid.fa-user-xmark
+                          span Xóa
+          .group-info-footer
+            button.btn-add-member(type="button")
+              i.fa-solid.fa-user-plus
+              span Thêm thành viên
+            form(action=`/rooms-chat/leave/${roomChatId}` method="POST")
+              button.btn-leave-group(type="submit")
+                i.fa-solid.fa-right-from-bracket
+                span Rời nhóm
+        form.group-add-member#groupAddMemberView(action=`/rooms-chat/add-members/${roomChatId}` method="POST")
+          .group-add-member-header
+            button.group-add-member-back(type="button" aria-label="Quay lại")
+              i.fa-solid.fa-arrow-left
+            h4 Thêm thành viên
+          if(friendCandidates && friendCandidates.length > 0)
+            .group-add-member-list
+              each friend in friendCandidates
+                label.group-friend-item
+                  .group-friend-avatar
+                    img(src=(friend.avatar ? friend.avatar : "https://cdn-icons-png.flaticon.com/512/1077/1077114.png"), alt=friend.fullName)
+                  .group-friend-name #{friend.fullName}
+                  input(type="checkbox" name="usersId" value=friend.user_id)
+          else
+            .group-add-member-empty
+              p Không còn bạn bè nào để thêm
+          .group-add-member-actions
+            button.btn-add-member-submit(type="submit")
+              i.fa-solid.fa-user-plus
+              span Thêm thành viên
