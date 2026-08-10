@@ -11,7 +11,7 @@ block main
     if(roomType == "group")
       button.btn-group-info(type="button" aria-label="Thông tin nhóm")
         i.fa-solid.fa-circle-info
-  .chat-messages(room-chat-id=roomChatId my-id=user.id room-type=roomType)
+  .chat-messages(room-chat-id=roomChatId my-id=user.id my-name=user.fullName my-avatar=user.avatar room-type=roomType)
     .message-date-divider
       span Hôm nay
     each chat in chats

@@ -1,8 +1,6 @@
 const User = require("../../models/user.model")
-const usersSocket = require("../../sockets/client/users.socket")
 // [GET]: /users/not-friend
 module.exports.notFriend = async (req, res) => {
-  usersSocket(req,res)
   const userId =res.locals.user.id
   const myUser = await User.findOne({_id: userId})
   const requestFriends = myUser.requestFriends
@@ -35,7 +33,6 @@ module.exports.notFriend = async (req, res) => {
 
 // [GET]: /users/request
 module.exports.request = async(req,res) =>{
-  usersSocket(req,res)
   const myUser = await User.findOne({_id: res.locals.user.id})
   const requestFriends = myUser.requestFriends
   const users = await User.find({
@@ -51,7 +48,6 @@ module.exports.request = async(req,res) =>{
 
 // [GET]: /users/accept
 module.exports.accept = async(req,res) =>{
-  usersSocket(req,res)
   const myUser = await User.findOne({_id: res.locals.user.id})
   const acceptFriends = myUser.acceptFriends
   const users = await User.find({
@@ -98,7 +94,6 @@ module.exports.search = async (req, res) => {
 
 // [GET]: /users/friends
 module.exports.friends = async(req,res) =>{
-  usersSocket(req,res)
   const myUser = await User.findOne({_id: res.locals.user.id})
   const friendListId = myUser.friendList.map(item =>item.user_id)
   const users = await User.find({

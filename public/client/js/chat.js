@@ -1,6 +1,17 @@
 const formSendData = document.querySelector(".chat-input-area .inner-form")
 let selectedFiles = []
 
+// Tự join room chat hiện tại khi mở trang chat (server dùng để broadcast đúng phòng)
+const chatPanel = document.querySelector(".chat-messages")
+const roomChatId = chatPanel ? chatPanel.getAttribute("room-chat-id") : ""
+if (roomChatId) {
+  socket.emit("CLIENT_JOIN_ROOM", {
+    roomChatId: roomChatId,
+    fullName: chatPanel.getAttribute("my-name") || "",
+    avatar: chatPanel.getAttribute("my-avatar") || ""
+  })
+}
+
 if(formSendData){
   formSendData.addEventListener("submit", async (e)=>{
     e.preventDefault()

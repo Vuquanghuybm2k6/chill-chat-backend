@@ -41,8 +41,8 @@ const { Server } = require("socket.io")
 const jwtHelper = require("./helpers/client/jwt")
 // Socket io
 const server = http.createServer(app)
-const io = new Server(server)
-global._io = io
+const io = new Server(server) // gắn socket io vào server vừa tạo
+global._io = io  // lưu io thành biến toàn cục để có thể sử dụng ở các file khác
 
 io.use((socket, next) => {
   const token = socket.handshake.auth.token
@@ -58,11 +58,11 @@ io.use((socket, next) => {
   }
 })
 
-const userSockets = {}
+const userSockets = {} // lưu socket đang kết nối của từng user
 global._userSockets = userSockets
 
 io.on("connection", (socket) => {
-  const wasOnline = !!(userSockets[socket.userId] && userSockets[socket.userId].length > 0)
+  const wasOnline = !!(userSockets[socket.userId] && userSockets[socket.userId].length > 0) // !! là chuyển giá trị sang boolean
   if (!userSockets[socket.userId]) userSockets[socket.userId] = []
   userSockets[socket.userId].push(socket.id)
 
@@ -84,6 +84,16 @@ io.on("connection", (socket) => {
       }
     }
   })
+
+  socket.on("CLIENT_JOIN_ROOM", ({ roomChatId, fullName, avatar }) => {
+    socket.data.roomChatId = roomChatId
+    socket.data.fullName = fullName
+    socket.data.avatar = avatar
+    socket.join(roomChatId)
+  })
+
+  require("./sockets/client/chat.socket")(socket)
+  require("./sockets/client/users.socket")(socket)
 })
 // End Socket io
 

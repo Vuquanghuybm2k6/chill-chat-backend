@@ -1,8 +1,7 @@
 const User = require("../../models/user.model")
 const { findOrCreateFriendRoom } = require("../../helpers/client/rooms")
-module.exports = async (req,res) =>{
-  _io.once('connection',  (socket)=>{
-    const idA = res.locals.user.id
+module.exports = (socket) =>{
+    const idA = socket.userId
 
     // A gửi lời mời kết bạn cho B
     socket.on("CLIENT_ADD_FRIEND", async (idB)=>{
@@ -265,5 +264,4 @@ module.exports = async (req,res) =>{
         idB
       })
     })
-  })
 }
